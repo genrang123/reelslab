@@ -1,7 +1,7 @@
 // Bảng "Nhật ký": vì sao 1 job hỏng, không cần mở terminal. Dùng chung cho thẻ job (Dựng từ mẫu), thẻ edit, Studio
 // và mục "Nhật ký app" ở chân trang. API chỉ đọc (server/logs.mjs): GET /api/logs/(job|edit)/:id, /api/logs/server,
 // thêm ?download=1 để tải .txt. Server đã lọc bí mật; mọi chữ vào DOM bằng textContent.
-// Gọi: window.LumLog.open({ kind: 'job' | 'edit' | 'server', id, title? }) · LumLog.button(kind, id, failed) → <button>.
+// Gọi: window.ReelsLabLog.open({ kind: 'job' | 'edit' | 'server', id, title? }) · ReelsLabLog.button(kind, id, failed) → <button>.
 (() => {
   const I = window.I18N;
   const t = (k, v) => I.t(k, v);
@@ -145,7 +145,7 @@
     e.preventDefault(); e.stopPropagation();
     open({ kind: b.dataset.logKind, id: b.dataset.logId, title: b.dataset.logTitle || '' });
   }, true);
-  window.addEventListener('lumreels:lang', () => { if (dlg?.open) paint(); });
+  window.addEventListener('reelslab:lang', () => { if (dlg?.open) paint(); });
 
-  window.LumLog = { open, button };
+  window.ReelsLabLog = { open, button };
 })();

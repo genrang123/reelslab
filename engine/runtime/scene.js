@@ -1,4 +1,4 @@
-/* LumReels scene runtime — nạp trong mọi cảnh bằng <script src="./lib/runtime/scene.js"></script>
+/* ReelsLab scene runtime — nạp trong mọi cảnh bằng <script src="./lib/runtime/scene.js"></script>
  *
  * Cảnh gọi:  VideoScene.define({ duration: 8, fps: 30, width: 1080, height: 1920, render(t) { ... } })
  *   - render(t) vẽ TOÀN BỘ khung tại giây t (tất định, không phụ thuộc khung trước).

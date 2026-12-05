@@ -7,6 +7,7 @@ import { isCloneVoice } from '../engine/audio/voice-store.mjs';
 import crypto from 'node:crypto';
 import { readGuidanceLang, wrapUntrusted } from '../packs/registry.mjs';
 import { normRatio, dimsOf, safeArea } from '../engine/ratio.mjs';
+import { brandEnv } from '../engine/brand.mjs';
 
 /**
  * Luật khung khi job KHÔNG phải 9:16: guidance (143 mẫu) và AUTHORING viết cho khung dọc 1080×1920 — không sửa từng file,
@@ -58,7 +59,7 @@ function audioRule(a, content = '') {
 }
 
 // ---- gọt đề cho gọn (ít token): chỉ giữ phần liên quan tới mẫu đang dựng ----
-// Tắt bằng LUMREELS_FULL_PROMPT=1 (nạp nguyên AUTHORING + guidance như cũ).
+// Tắt bằng REELSLAB_FULL_PROMPT=1 (nạp nguyên AUTHORING + guidance như cũ).
 const THREE_ONLY = ['10.1', '10.2', '10.3', '10.4', '10.7', '10.9', '10.10', '10.11'];
 
 /** Tách markdown theo tiêu đề ##/### → [{ head, body }] (phần trước tiêu đề đầu tiên có head = ''). */
@@ -159,7 +160,7 @@ export function screenLangRule(screen, guidanceLang) {
 }
 
 export function buildPrompt(job) {
-  const full = process.env.LUMREELS_FULL_PROMPT === '1';
+  const full = brandEnv('FULL_PROMPT') === '1';
   const picked = pickGuidance(job);
   if (picked === null) throw new Error(`Không đọc được guidance của mẫu ${job.templateId}`);
   const guidanceRaw = picked.md;

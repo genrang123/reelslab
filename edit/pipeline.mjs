@@ -1,4 +1,4 @@
-// LumReels Edit — luồng dựng video người dùng tự quay theo một thẻ kiểu edit.
+// ReelsLab Edit — luồng dựng video người dùng tự quay theo một thẻ kiểu edit.
 //   1 nạp (probe, băm, proxy CFR 30)   2 phân tích (whisper large-v3 tiếng Việt, khoảng lặng, mặt)
 //   3 LLM lập đề xuất → code dựng EDL → kiểm   4 xem trước lưới 16 khung
 //   5 render nền 1 lượt (cắt + reframe 9:16 + zoom; tiếng gốc nối 20 ms) + kiểm lẹm chữ (nghe lại)
@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import { run, runHF } from '../engine/lib.mjs';
 import { SFX_NAMES } from '../engine/audio/sfx.mjs';
 import { measureLoudness } from '../engine/audio/mix.mjs';
-import { ROOT, runLumedit } from './env.mjs';
+import { ROOT, runEditCli } from './env.mjs';
 import { ingest, makeProxy } from './ingest.mjs';
 import {
   loadStyle, wordList, propose, compileEdl, parseNames, proposeRevision, applyOverrides, applyExtraCuts, outputCutToSource,
@@ -86,7 +86,7 @@ async function editVideoIn(video, opts) {
 
     const analysisFile = path.join(dir, 'analysis.json');
     const an = await step('phân tích', async (pg) => {
-      const r = await runLumedit(['analyze', ing.proxy.file, '--out', analysisFile], {
+      const r = await runEditCli(['analyze', ing.proxy.file, '--out', analysisFile], {
         onProgress: (p) => { log(`  ${p.step}${p.note ? ': ' + p.note : ''}`); pg({ words: 10, quiet: 70, face: 80 }[p.step] ?? 50, p.step); },
       });
       if (!r.ok) throw new Error('phân tích lỗi: ' + r.error);
@@ -199,7 +199,7 @@ async function checkGraphicNumbers({ graphics, words, proxy, dir, log, warnings 
   let heard = {};
   if (spans.length) {
     const hf = path.join(dir, 'figures.heard.json');
-    const r = await runLumedit(['hear', proxy, '--spans', spans.join(','), '--out', hf]);
+    const r = await runEditCli(['hear', proxy, '--spans', spans.join(','), '--out', hf]);
     if (r.ok) heard = readJson(hf, {});
     else warnings.push('nghe lại số lỗi, chỉ xét xác suất whisper: ' + r.error);
   }
@@ -252,7 +252,7 @@ async function placeGraphics(edl, dir, st, gw) {
   // vị trí cũ (khung khác) không còn đúng: bỏ thu hình cũ trước khi đo (lumedit faces đo trên khung chưa thu)
   fs.writeFileSync(tmp, JSON.stringify({ ...edl, graphics: edl.graphics.map((g) => ({ ...g, squeeze: null })) }));
   const facesFile = path.join(dir, 'faces-out.json');
-  const fr = await runLumedit(['faces', tmp, '--out', facesFile, '--step', '0.25']);
+  const fr = await runEditCli(['faces', tmp, '--out', facesFile, '--step', '0.25']);
   fs.rmSync(tmp, { force: true });
   if (!fr.ok) throw new Error('đo khung mặt cho đồ hoạ lỗi: ' + fr.error);
   const faces = JSON.parse(fs.readFileSync(facesFile, 'utf8'));
@@ -312,7 +312,7 @@ async function renderEdl({ dir, edl, draft, R, outName = 'out.mp4', repair = nul
   const edlFile = path.join(dir, 'edl.json');
   fs.writeFileSync(edlFile, JSON.stringify(edl, null, 1));
   const preview = () => step('xem trước', async () => {
-    const r = await runLumedit(['stills', edlFile, '--out', path.join(dir, 'preview.jpg'), '--count', '16', '--draft-captions']);
+    const r = await runEditCli(['stills', edlFile, '--out', path.join(dir, 'preview.jpg'), '--count', '16', '--draft-captions']);
     if (!r.ok) throw new Error('xem trước lỗi: ' + r.error);
   });
   await preview();
@@ -354,7 +354,7 @@ async function renderBase({ edlFile, base, draft, R, check = true }) {
   const wantClean = !(sigOk(dir, 'clean', cSig) && fs.existsSync(path.join(dir, CLEAN)));
   const cleanTmp = path.join(dir, 'preview-clean.v.mp4');
   const rb = await step('render nền', async (pg) => {
-    const go = (kind) => runLumedit(['render', edlFile, '--out', base, '--no-glass', ...(wantClean ? ['--clean-out', cleanTmp] : []),
+    const go = (kind) => runEditCli(['render', edlFile, '--out', base, '--no-glass', ...(wantClean ? ['--clean-out', cleanTmp] : []),
       ...(draft ? ['--draft-captions'] : []), ...(check ? [] : ['--no-check'])], {
       env: kind === 'gpu' ? { FX_VCODEC_ARGS: JSON.stringify(videoArgs('gpu', { quality: 18 })) } : {},
       onProgress: (p) => {
@@ -620,7 +620,7 @@ async function finishRender({ dir, edl, edlFile, base, rb, draft, R, outName, re
     const sel = Array.from({ length: n }, (_, k) => `eq(n\\,${Math.floor(((k + 0.5) / n) * d * OUT.fps)})`).join('+');
     await run('ffmpeg', ['-hide_banner', '-y', '-i', out, '-vf', `select='${sel}',scale=${Math.round(OUT.width / 4)}:${Math.round(OUT.height / 4)},tile=4x4:padding=6:color=0x181818`, '-frames:v', '1', '-q:v', '3', path.join(dir, 'preview-final.jpg')]);
     if (qc) {
-      const q = await runLumedit(['qc', out, '--out', path.join(dir, 'qc.json')]);
+      const q = await runEditCli(['qc', out, '--out', path.join(dir, 'qc.json')]);
       if (q.ok) {
         checks.qc = { verdict: q.result.verdict, fails: q.result.findings.filter((f) => f.level === 'fail').map((f) => `${f.check}: ${f.what}`), warns: q.result.findings.filter((f) => f.level === 'warn').map((f) => `${f.check}: ${f.what}`) };
       } else warnings.push('qc-check lỗi: ' + q.error);

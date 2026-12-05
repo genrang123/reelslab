@@ -6,19 +6,20 @@
 // Cảnh nằm trong thư mục job (jobs/<id>/scene) → đọc ../job.json: #root phải đúng khung job đã chọn (tỉ lệ).
 // Luôn chạy kèm kiểm font (fontcheck.mjs): dòng FONT_FALLBACK / FONT_OUTSIDE / FONT_WEIGHT / FONT_DIGITS là cảnh báo.
 // Tắt kiểm font: VIDEOAI_FONTCHECK=0
-// Khoá (engine/sandbox.mjs): có LUMREELS_JAIL thì thư mục cảnh + file ra phải nằm trong jail (sai → thoát mã 2);
-// HyperFrames chạy với CSP chèn vào cảnh + Chromium không mạng (tắt bằng LUMREELS_RESTRICT=off).
+// Khoá (engine/sandbox.mjs): có REELSLAB_JAIL (hoặc LUMREELS_JAIL) thì thư mục cảnh + file ra phải nằm trong jail (sai → thoát mã 2);
+// HyperFrames chạy với CSP chèn vào cảnh + Chromium không mạng (tắt bằng REELSLAB_RESTRICT=off).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncLib, lintScene, runHF, run, parseArgs } from './lib.mjs';
 import { fontCheck } from './fontcheck.mjs';
-import { assertJail, withCsp, offlineEnv, lockEngine, JailError } from './sandbox.mjs';
+import { assertJail, jailDir, withCsp, offlineEnv, lockEngine, JailError } from './sandbox.mjs';
+import { loadDotEnv } from './brand.mjs';
 import { dimsOf } from './ratio.mjs';
 
 const fontCheckOn = () => process.env.VIDEOAI_FONTCHECK !== '0';
 
-export async function preview(sceneDir, outFile, log = console.log, { frame, restricted = !!process.env.LUMREELS_JAIL, expect = null } = {}) {
+export async function preview(sceneDir, outFile, log = console.log, { frame, restricted = !!jailDir(), expect = null } = {}) {
   sceneDir = path.resolve(sceneDir);
   const single = frame !== undefined && frame !== null && frame !== true;
   outFile = path.resolve(outFile || path.join(sceneDir, single ? `frame-${frame}s.jpg` : 'preview.jpg'));
@@ -66,6 +67,7 @@ export async function preview(sceneDir, outFile, log = console.log, { frame, res
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+  loadDotEnv(undefined, { onlyBrand: true });
   const { pos, opt } = parseArgs(process.argv.slice(2));
   if (!pos[0]) { console.error('Dùng: node engine/preview.mjs <sceneDir> [-o preview.jpg] [--frame <giây>]'); process.exit(2); }
   const t0 = Date.now();

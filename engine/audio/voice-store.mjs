@@ -1,16 +1,17 @@
-// Kho "Giọng của tôi" (giọng nhân bản): mỗi giọng 1 thư mục ngoài repo, mặc định ~/.lumreels/voices/<id>/
+// Kho "Giọng của tôi" (giọng nhân bản): mỗi giọng 1 thư mục ngoài repo, mặc định ~/.reelslab/voices/<id>/
 //   meta.json  tên, trạng thái (processing | ready | error), đoạn mẫu đã chọn, xác nhận quyền dùng giọng
 //   ref.wav    đoạn mẫu sạch 8–15 s, mono 48 kHz (VieNeu v3 Turbo lấy 8 s đầu để học giọng)
 //   ref.npz    tham chiếu đã mã hoá sẵn (speaker embedding + mã âm), tts_vieneu.py tự ghi lần đầu dùng
 //   ref.txt    lời của đoạn mẫu (whisper chép, hoặc người dùng gõ). v3 Turbo không cần, giữ cho bản VieNeu khác
 //   sample.wav câu nghe thử
-// Đổi chỗ lưu: LUMREELS_VOICES_DIR. Module này chỉ đọc/ghi file, không gọi mô hình (xem voice-clone.mjs).
+// Đổi chỗ lưu: REELSLAB_VOICES_DIR (tương thích LUMREELS_VOICES_DIR; đọc dự phòng ~/.lumreels/voices). Module này chỉ đọc/ghi file, không gọi mô hình (xem voice-clone.mjs).
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { voicesDir, legacyVoicesDir } from '../brand.mjs';
 
-export const VOICES_DIR = process.env.LUMREELS_VOICES_DIR || path.join(os.homedir(), '.lumreels', 'voices');
+export { voicesDir };
+export const VOICES_DIR = voicesDir();
 /** Id giọng nhân bản: "vc-" + 8 hex. Chỉ dạng này mới thành đường dẫn (không lọt ../). */
 export const CLONE_ID_RE = /^vc-[a-f0-9]{8}$/;
 export const isCloneVoice = (v) => CLONE_ID_RE.test(String(v || ''));
@@ -18,14 +19,25 @@ export const NAME_MAX = 40;
 
 const httpErr = (code, msg) => Object.assign(new Error(msg), { code });
 
+function existingCloneDir(id) {
+  const primary = path.join(voicesDir(), id);
+  if (fs.existsSync(primary)) return primary;
+  const legacyBase = legacyVoicesDir();
+  if (legacyBase) {
+    const legacy = path.join(legacyBase, id);
+    if (fs.existsSync(legacy)) return legacy;
+  }
+  return null;
+}
+
 export function cloneDir(id) {
   if (!isCloneVoice(id)) throw httpErr(400, 'id giọng không hợp lệ');
-  return path.join(VOICES_DIR, id);
+  return existingCloneDir(id) || path.join(voicesDir(), id);
 }
 export function newCloneId() {
   for (;;) {
     const id = 'vc-' + crypto.randomBytes(4).toString('hex');
-    if (!fs.existsSync(path.join(VOICES_DIR, id))) return id;
+    if (!existingCloneDir(id)) return id;
   }
 }
 
@@ -45,7 +57,9 @@ export function cleanRefText(t) {
 
 export function readClone(id) {
   if (!isCloneVoice(id)) return null;
-  try { return JSON.parse(fs.readFileSync(path.join(VOICES_DIR, id, 'meta.json'), 'utf8')); } catch { return null; }
+  const dir = existingCloneDir(id);
+  if (!dir) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8')); } catch { return null; }
 }
 export function writeClone(id, patch) {
   const dir = cloneDir(id);
@@ -58,11 +72,13 @@ export function writeClone(id, patch) {
   return next;
 }
 
-/** Danh sách giọng (mới trước). */
+/** Danh sách giọng (mới trước). Gộp thư mục mới (~/.reelslab/voices) và bản cũ (~/.lumreels/voices), ưu tiên bản mới. */
 export function listClones() {
-  let ids = [];
-  try { ids = fs.readdirSync(VOICES_DIR).filter((d) => CLONE_ID_RE.test(d)); } catch { return []; }
-  return ids.map(readClone).filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const ids = new Set();
+  for (const base of [voicesDir(), legacyVoicesDir()].filter(Boolean)) {
+    try { for (const d of fs.readdirSync(base)) if (CLONE_ID_RE.test(d)) ids.add(d); } catch { /* chưa có thư mục */ }
+  }
+  return [...ids].map(readClone).filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 export const cloneReady = (id) => readClone(id)?.status === 'ready';
 
@@ -103,7 +119,8 @@ export function markStaleClones(activeIds = new Set()) {
 /** Dạng gửi cho UI/API (không lộ đường dẫn máy). */
 export function cloneView(m) {
   if (!m) return null;
-  const has = (f) => fs.existsSync(path.join(VOICES_DIR, m.id, f));
+  const dir = existingCloneDir(m.id) || path.join(voicesDir(), m.id);
+  const has = (f) => fs.existsSync(path.join(dir, f));
   return {
     id: m.id, name: m.name, status: m.status, step: m.step || null, error: m.error || null, createdAt: m.createdAt, updatedAt: m.updatedAt,
     refText: m.refText || null, refTextSource: m.refTextSource || null, ref: m.ref || null, sourceDurS: m.source?.durS ?? null,

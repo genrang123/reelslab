@@ -1,24 +1,24 @@
-# Nối AI agent vào LumReels
+# Nối AI agent vào ReelsLab
 
-Tài liệu này chỉ cách để Claude, ChatGPT/Codex tự làm video bằng LumReels, hẹn giờ dựng, và tự đẩy video lên Google Drive.
+Tài liệu này chỉ cách để Claude, ChatGPT/Codex tự làm video bằng ReelsLab, hẹn giờ dựng, và tự đẩy video lên Google Drive.
 Không cần biết code. Làm theo từng bước, chép-dán đúng khối lệnh.
 
-Máy trong tài liệu: Windows 11, LumReels nằm ở `F:\Video AI`. Máy khác thì thay đường dẫn này.
+Máy trong tài liệu: Windows 11, ReelsLab nằm ở `F:\Video AI`. Máy khác thì thay đường dẫn này.
 
 ---
 
 ## 1. Toàn cảnh
 
-![Luồng: agent → MCP/CLI/REST → LumReels → MP4 → thư mục Drive](img/luong.svg)
+![Luồng: agent → MCP/CLI/REST → ReelsLab → MP4 → thư mục Drive](img/luong.svg)
 
 (Trình xem không hiện SVG thì mở [bản PNG](img/luong.png).)
 
 - **Agent** là AI mày đang chat: Claude Desktop, Claude Code, Codex CLI.
-- Agent gọi LumReels qua 1 trong 3 cổng:
-  - **MCP**: agent thấy LumReels như một bộ công cụ. Dễ nhất.
+- Agent gọi ReelsLab qua 1 trong 3 cổng:
+  - **MCP**: agent thấy ReelsLab như một bộ công cụ. Dễ nhất.
   - **CLI**: agent chạy lệnh `node cli.mjs …`.
   - **REST**: gọi web `http://127.0.0.1:4400/api/...`. Dùng cho script.
-- LumReels dựng cảnh, render MP4 1080×1920, rồi chép ra **thư mục xuất**. Trỏ thư mục này vào Google Drive là video tự lên Drive.
+- ReelsLab dựng cảnh, render MP4 1080×1920, rồi chép ra **thư mục xuất**. Trỏ thư mục này vào Google Drive là video tự lên Drive.
 - Tất cả chạy trên máy mày. Server chỉ nghe `127.0.0.1`, máy khác không gọi vào được.
 
 ## 2. Chuẩn bị (làm 1 lần)
@@ -35,7 +35,7 @@ Máy trong tài liệu: Windows 11, LumReels nằm ở `F:\Video AI`. Máy khác
    ```
    Mở trình duyệt vào **http://127.0.0.1:4400**.
 
-![Lưới mẫu của LumReels, mẫu 009 đang được chọn](img/ui-luoi-mau.png)
+![Lưới mẫu của ReelsLab, mẫu 009 đang được chọn](img/ui-luoi-mau.png)
 
 Mẫu sáng màu là dùng được. Bấm nút ▶ trên ảnh để xem video gốc của mẫu.
 
@@ -46,7 +46,7 @@ Mở bằng Notepad. Mỗi dòng một thiết lập:
 ANTHROPIC_API_KEY=...
 
 # Thư mục xuất: render xong chép MP4 vào đây (xem mục 6)
-OUTPUT_DIR=G:\My Drive\LumReels
+OUTPUT_DIR=G:\My Drive\ReelsLab
 
 # Tuỳ chọn: model viết cảnh / model duyệt ảnh preview
 GEN_MODEL=claude-haiku-5-5
@@ -61,11 +61,11 @@ Không gửi file `.env` cho ai. Không dán khoá vào chat với agent.
 ### 3a. Claude Desktop
 1. Mở Claude Desktop → **Settings** → **Developer** → **Edit Config**. Nó mở file:
    `%APPDATA%\Claude\claude_desktop_config.json`
-2. Dán (nếu file đã có `mcpServers` thì chỉ thêm khối `"lumreels"` vào trong):
+2. Dán (nếu file đã có `mcpServers` thì chỉ thêm khối `"reelslab"` vào trong):
    ```json
    {
      "mcpServers": {
-       "lumreels": {
+       "reelslab": {
          "command": "node",
          "args": ["F:\\Video AI\\mcp\\server.mjs"]
        }
@@ -74,36 +74,36 @@ Không gửi file `.env` cho ai. Không dán khoá vào chat với agent.
    ```
    Chú ý: trong JSON, dấu `\` phải viết đôi `\\`.
 3. Tắt hẳn Claude Desktop (cả biểu tượng dưới khay đồng hồ) rồi mở lại.
-4. Trong ô chat, bấm biểu tượng công cụ. Thấy **lumreels** với 8 công cụ là xong.
+4. Trong ô chat, bấm biểu tượng công cụ. Thấy **reelslab** với 8 công cụ là xong.
 
 (Tài liệu này không có ảnh chụp cửa sổ cài đặt của Claude/ChatGPT, vì không chụp được giao diện app hãng khác trên máy này. Làm theo chữ là đủ.)
 
 ### 3b. Claude Code
 Chạy 1 lệnh trong PowerShell:
 ```powershell
-claude mcp add --scope user lumreels -- node "F:\Video AI\mcp\server.mjs"
+claude mcp add --scope user reelslab -- node "F:\Video AI\mcp\server.mjs"
 ```
 Kiểm tra:
 ```powershell
 claude mcp list
 ```
-Thấy `lumreels: ... ✓ Connected` là xong. Trong Claude Code gõ `/mcp` cũng xem được.
+Thấy `reelslab: ... ✓ Connected` là xong. Trong Claude Code gõ `/mcp` cũng xem được.
 
 ## 4. Nối ChatGPT / Codex
 
 ### 4a. Codex CLI (khuyên dùng)
 Mở file `%USERPROFILE%\.codex\config.toml` (chưa có thì tạo), thêm:
 ```toml
-[mcp_servers.lumreels]
+[mcp_servers.reelslab]
 command = "node"
 args = ["F:\\Video AI\\mcp\\server.mjs"]
 startup_timeout_sec = 30
 tool_timeout_sec = 180
 ```
-Mở lại Codex, gõ `/mcp` để xem `lumreels` đã có chưa.
+Mở lại Codex, gõ `/mcp` để xem `reelslab` đã có chưa.
 
 ### 4b. ChatGPT app (desktop/web)
-Nói thẳng: lúc viết tài liệu này (11/2026), app ChatGPT chỉ nhận MCP **từ xa qua địa chỉ https**. Nó không chạy được lệnh `node …` trên máy mày như Claude Desktop. LumReels cố ý chỉ nghe `127.0.0.1` nên ChatGPT trên mây không gọi vào được. Tao chưa mở app ChatGPT để thử lại.
+Nói thẳng: lúc viết tài liệu này (11/2026), app ChatGPT chỉ nhận MCP **từ xa qua địa chỉ https**. Nó không chạy được lệnh `node …` trên máy mày như Claude Desktop. ReelsLab cố ý chỉ nghe `127.0.0.1` nên ChatGPT trên mây không gọi vào được. Tao chưa mở app ChatGPT để thử lại.
 Muốn dùng ChatGPT thì:
 - Dùng **Codex CLI** (mục 4a). Codex chạy trên máy mày nên gọi được MCP.
 - Hoặc nhờ ChatGPT viết nội dung, rồi mày tự dán vào ô nội dung trên web app.
@@ -141,14 +141,14 @@ Video dài hơn 60 giây: AI chia thành nhiều cảnh 6–10 giây nối nhau,
 ## 6. Tự lên Google Drive
 
 1. Cài **Google Drive for Desktop**, đăng nhập. Drive hiện thành ổ, thường là `G:\My Drive`.
-2. Tạo thư mục, ví dụ `G:\My Drive\LumReels`.
+2. Tạo thư mục, ví dụ `G:\My Drive\ReelsLab`.
 3. Trong `.env` thêm:
    ```ini
-   OUTPUT_DIR=G:\My Drive\LumReels
+   OUTPUT_DIR=G:\My Drive\ReelsLab
    ```
 4. Tắt app (Ctrl+C) rồi `npm start` lại.
 
-Mỗi video render xong được chép vào đó với tên `<ngày>-<mẫu>-<vài chữ đầu nội dung>.mp4`, ví dụ `2026-11-27-009-moi-thang-bo-3-trieu-vao-quy-chi-so-lai.mp4`. Drive tự đồng bộ lên mây. LumReels không giữ mật khẩu hay token Google nào.
+Mỗi video render xong được chép vào đó với tên `<ngày>-<mẫu>-<vài chữ đầu nội dung>.mp4`, ví dụ `2026-11-27-009-moi-thang-bo-3-trieu-vao-quy-chi-so-lai.mp4`. Drive tự đồng bộ lên mây. ReelsLab không giữ mật khẩu hay token Google nào.
 
 ## 7. Hẹn giờ dựng
 
@@ -180,13 +180,13 @@ Lệnh `node cli.mjs run-due` chạy mọi job đã tới giờ rồi thoát. Ch
 
 **Nhanh, 1 lệnh** (PowerShell):
 ```powershell
-schtasks /Create /TN "LumReels run-due" /SC MINUTE /MO 5 /F /TR "\"C:\Program Files\nodejs\node.exe\" \"F:\Video AI\cli.mjs\" run-due"
+schtasks /Create /TN "ReelsLab run-due" /SC MINUTE /MO 5 /F /TR "\"C:\Program Files\nodejs\node.exe\" \"F:\Video AI\cli.mjs\" run-due"
 ```
 
 **Hoặc bấm chuột:**
 1. Mở Start, gõ **Task Scheduler**, mở.
 2. Bên phải bấm **Create Task…**
-3. Tab **General**: Name `LumReels run-due`. Chọn *Run only when user is logged on* (cần cho Chrome và ổ Drive).
+3. Tab **General**: Name `ReelsLab run-due`. Chọn *Run only when user is logged on* (cần cho Chrome và ổ Drive).
 4. Tab **Triggers** → **New…** → *Daily*, tick **Repeat task every: 5 minutes**, *for a duration of: Indefinitely* → OK.
 5. Tab **Actions** → **New…**:
    - Program/script: `C:\Program Files\nodejs\node.exe`
@@ -226,7 +226,7 @@ Invoke-RestMethod -Method Post http://127.0.0.1:4400/api/jobs -ContentType "appl
 
 | Thấy gì | Vì sao | Làm gì |
 |---|---|---|
-| Claude Desktop không thấy `lumreels` | Sai JSON hoặc chưa tắt hẳn app | Kiểm dấu `\\` và dấu phẩy, thoát app ở khay đồng hồ rồi mở lại |
+| Claude Desktop không thấy `reelslab` | Sai JSON hoặc chưa tắt hẳn app | Kiểm dấu `\\` và dấu phẩy, thoát app ở khay đồng hồ rồi mở lại |
 | `spawn node ENOENT` | Máy không thấy lệnh `node` | Đổi `"command"` thành `"C:\\Program Files\\nodejs\\node.exe"` |
 | Agent báo render quá giờ | Render lâu hơn ~110 giây (máy bận) | Render vẫn chạy ở tiến trình nền, kể cả khi tắt agent. Bảo agent gọi `get_job` lại sau 1 phút |
 | `preview_job` báo hết giờ (timeout) | Máy đang render nhiều video, preview phải xếp hàng (mỗi lúc tối đa 3) | Đợi rồi gọi lại; Codex đặt `tool_timeout_sec = 180` như mục 4a |

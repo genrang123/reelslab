@@ -1,5 +1,5 @@
 // "Giọng của tôi": nhân bản giọng người dùng (tải file hoặc thu âm bằng micro) → dùng như giọng có sẵn.
-// Tự chứa: tự nạp CSS, tạo 1 khối (window.LumVoices.el) mà audio-panel.js gắn ngay dưới ô "Giọng đọc".
+// Tự chứa: tự nạp CSS, tạo 1 khối (window.ReelsLabVoices.el) mà audio-panel.js gắn ngay dưới ô "Giọng đọc".
 // API: GET/POST /api/voices/mine · PATCH/DELETE /api/voices/mine/:id · /api/voices/mine/:id/(sample|ref).wav
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -65,8 +65,8 @@
       await load();
       // vừa xong → chọn luôn giọng này trong ô "Giọng đọc"
       const fresh = data.voices.find((v) => before.get(v.id) === 'processing' && v.status === 'ready');
-      if (fresh) { window.LumAudio?.reload(fresh.id); announce(t('vc.readyNote', { name: fresh.name })); }
-      else if (data.voices.some((v) => before.get(v.id) === 'processing' && v.status !== 'processing')) window.LumAudio?.reload();
+      if (fresh) { window.ReelsLabAudio?.reload(fresh.id); announce(t('vc.readyNote', { name: fresh.name })); }
+      else if (data.voices.some((v) => before.get(v.id) === 'processing' && v.status !== 'processing')) window.ReelsLabAudio?.reload();
     }, 2500);
   }
   // vùng đọc thông báo cho trình đọc màn hình + hiện chữ ngắn: giữ nguyên qua các lần vẽ lại
@@ -274,7 +274,7 @@
       const r = await fetch('/api/voices/mine/' + encodeURIComponent(id), { method: 'DELETE' });
       if (!r.ok) { announce((await r.json().catch(() => ({}))).error || t('vc.errDel')); return; }
       announce(t('vc.deleted', { name: v?.name || id }));
-      await load(); window.LumAudio?.reload();
+      await load(); window.ReelsLabAudio?.reload();
     }
   });
   el.addEventListener('change', async (e) => {
@@ -299,7 +299,7 @@
         const v = $('input', f).value.trim();
         if (!v) { $('input', f).focus(); return; }
         await patch(f.dataset.ren, { name: v });
-        editing = null; await load(); window.LumAudio?.reload(); announce(t('vc.renamed', { name: v }));
+        editing = null; await load(); window.ReelsLabAudio?.reload(); announce(t('vc.renamed', { name: v }));
       } else if (f.dataset.reftext) {
         await patch(f.dataset.reftext, { refText: $('textarea', f).value });
         announce(t('vc.textSaved')); await load();
@@ -308,9 +308,9 @@
   });
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) { editing = null; render(); } });
 
-  window.addEventListener('lumreels:lang', () => { live.textContent = ''; render(); window.LumAudio?.attachVoices(); });
-  window.LumVoices = { el, reload: load };
+  window.addEventListener('reelslab:lang', () => { live.textContent = ''; render(); window.ReelsLabAudio?.attachVoices(); });
+  window.ReelsLabVoices = { el, reload: load };
   render();
-  window.LumAudio?.attachVoices();
+  window.ReelsLabAudio?.attachVoices();
   load();
 })();

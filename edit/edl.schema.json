@@ -898,6 +898,6 @@
   ],
   "additionalProperties": false,
   "$id": "https://reels.lumtek.net/schema/edl-v1.json",
-  "title": "LumReels Edit EDL v1",
+  "title": "ReelsLab Edit EDL v1",
   "description": "Bản dựng từ 1 video nguồn. Mọi mốc thời gian là giây của nguồn (đã trừ start_time)."
 }

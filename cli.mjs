@@ -27,7 +27,7 @@ const out = (o) => console.log(opt.json ? JSON.stringify(o, null, 2) : o);
 const audioOpts = () => ({ music: opt.music === true ? undefined : opt.music, voice: opt.voice === true ? undefined : opt.voice, sfx: opt['no-sfx'] ? false : opt.sfx ? true : undefined });
 
 function usage() {
-  console.log(`LumReels CLI
+  console.log(`ReelsLab CLI
   make --template <id>[,<id>…] --content <file|chuỗi> [--duration 8] [--ratio 9:16] [--mode manual|claude|api|auto] [--model auto|opus|sonnet|haiku] [--guidance-lang auto|vi|en] [--at <giờ>] [--json]
        --template 009,045,062 : nhiều mẫu (tối đa ${MAX_BATCH}) → 1 job mỗi mẫu, cùng nội dung + tuỳ chọn, chạy lần lượt.
                                 Kiểm hết trước: 1 id sai / chưa có guidance thì không tạo job nào.
@@ -80,14 +80,14 @@ function usage() {
   voice-add <file> --name "Tên" --consent [--text "lời đoạn mẫu"] [--json]
                                   nhân bản giọng từ 1 file (wav/mp3/m4a/ogg/webm, 10 giây – 3 phút, ≤ 30 MB).
                                   --consent: xác nhận đây là giọng của bạn, hoặc bạn được người đó cho phép dùng.
-                                  Lưu ở ~/.lumreels/voices/<id>/ (đổi bằng LUMREELS_VOICES_DIR). Dùng: make … --voice <id>
+                                  Lưu ở ~/.reelslab/voices/<id>/ (đổi bằng REELSLAB_VOICES_DIR). Dùng: make … --voice <id>
   voice-rename <id> "Tên"  ·  voice-rm <id>
   learn <video> --kind template --consent [--name "Tên mẫu"] [--from 0] [--note "đây là video gì"] [--category faceless|ads|multi-style|viet-nam] [--no-test] [--json]
                        tạo mẫu dựng từ 1 video trên máy (mp4/mov/webm, 4 giây – 3 phút, ≤ 200 MB): đo → AI viết guidance
                        → dựng thử 1 lần (chạy khoá) → so với gốc → sửa 1 vòng → nháp. Học PHONG CÁCH, không chép chữ/logo/nhân vật.
                        --consent: xác nhận video này của bạn, hoặc bạn chỉ dùng để học phong cách dựng.
                        --from: giây bắt đầu đoạn 8 giây được học (mặc định 0). --no-test: bỏ dựng thử (tự chịu rủi ro).
-                       Nháp ở ~/.lumreels/drafts/<id>/ (đổi bằng LUMREELS_HOME); video tham khảo không bao giờ vào gói.
+                       Nháp ở ~/.reelslab/drafts/<id>/ (đổi bằng REELSLAB_HOME); video tham khảo không bao giờ vào gói.
   drafts [--json]      danh sách nháp  ·  draft-show <id> [--json] [--text]  (in guidance nháp với --text)
   draft-save <id> --slug <ten-ma> --name "Tên"   lưu thành mẫu "Của tôi": make --template local.mine/<ten-ma>
   draft-rm <id>        bỏ nháp (xoá video tham khảo + bản nháp)`);
@@ -144,7 +144,7 @@ async function packCmd() {
     const m = pk.manifest;
     if (m) {
       console.log(`Gói: ${m.id} ${m.version} — ${m.name}`);
-      console.log(`Tác giả: ${m.author?.name || '?'}${m.author?.contact ? ' (' + m.author.contact + ')' : ''} · giấy phép ${m.license} · nguồn ${m.provenance} · cần LumReels ≥ ${m.engine?.min}`);
+      console.log(`Tác giả: ${m.author?.name || '?'}${m.author?.contact ? ' (' + m.author.contact + ')' : ''} · giấy phép ${m.license} · nguồn ${m.provenance} · cần ReelsLab ≥ ${m.engine?.min}`);
       const k = (kind) => pk.items.filter((x) => x.kind === kind).length;
       console.log(`Mục: ${k('template')} mẫu dựng, ${k('edit-style')} cách dựng · sha256 file ${pk.fileSha256}`);
     }
@@ -322,7 +322,7 @@ ${res.warnings.length} cảnh báo âm thanh (xem trên)` : ''}`);
       const preset = audioOptions().voices.filter((v) => v.engine && !v.mine);
       if (opt.json) out({ mine, preset: preset.map((v) => ({ id: v.id, name: v.name, engine: v.engine, lang: v.lang })) });
       else {
-        console.log(`Giọng của tôi (${mine.length}) — lưu ở ${S.VOICES_DIR}`);
+        console.log(`Giọng của tôi (${mine.length}) — lưu ở ${S.voicesDir()}`);
         for (const c of mine) console.log(`  ${c.id}  ${c.status.padEnd(10)} ${c.name}${c.refText ? `  · mẫu: "${c.refText.slice(0, 60)}"` : ''}${c.error ? '  · lỗi: ' + c.error : ''}`);
         if (!mine.length) console.log('  (chưa có) — node cli.mjs voice-add <file> --name "Tên" --consent');
         console.log('Giọng có sẵn: ' + preset.map((v) => v.id).join(', '));

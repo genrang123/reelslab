@@ -282,7 +282,7 @@
       out.push(h('div.lp-done', {},
         h('span.lp-done-ic', { html: IC.check, 'aria-hidden': 'true' }),
         h('div', {}, h('strong', {}, t('lp.savedH')), h('p', {}, t('lp.savedP', { ref: d.savedAs }))),
-        h('button.lp-primary', { type: 'button', on: { click: () => { const ref = d.savedAs; dlg.close(); window.dispatchEvent(new CustomEvent('lumreels:templates', { detail: { pick: ref } })); } } }, t('lp.useNow'))));
+        h('button.lp-primary', { type: 'button', on: { click: () => { const ref = d.savedAs; dlg.close(); window.dispatchEvent(new CustomEvent('reelslab:templates', { detail: { pick: ref } })); } } }, t('lp.useNow'))));
       return out;
     }
     out.push(stepsBox(d));
@@ -363,7 +363,7 @@
       const j = await call('POST', `/api/drafts/${cur.id}/save`, { slug: E.slug, name: E.name.trim() });
       cur = { ...cur, ...j.draft };
       live.textContent = t('lp.savedH');
-      window.dispatchEvent(new CustomEvent('lumreels:templates', { detail: {} }));
+      window.dispatchEvent(new CustomEvent('reelslab:templates', { detail: {} }));
     } catch (e) { E.err = srv(e.message); }
     E.busy = false; render();
   }
@@ -382,6 +382,6 @@
   // ---------- khởi động ----------
   paintButton();
   mountButton();
-  window.addEventListener('lumreels:lang', () => { paintButton(); if (dlg.open) render(); });
-  window.LumLearn = { open };
+  window.addEventListener('reelslab:lang', () => { paintButton(); if (dlg.open) render(); });
+  window.ReelsLabLearn = { open };
 })();

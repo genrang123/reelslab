@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dựng clip thử tổng hợp cho LumReels Edit khi chưa có clip người thật:
+// Dựng clip thử tổng hợp cho ReelsLab Edit khi chưa có clip người thật:
 // nối hình (out.silent.mp4) + giọng sạch (voice-*.wav đặt đúng mốc t) của vài job có giọng,
 // chèn 1 khoảng lặng dài và 1 câu nói hỏng (nói dở rồi nói lại từ đầu).
 //   node edit/test/make-synth.mjs <out.mp4> [--wide]   (--wide: khung 16:9 nền mờ, để thử reframe)
@@ -21,7 +21,7 @@ const PARTS = [
 ];
 const outFile = path.resolve(process.argv[2] || path.join(ROOT, 'edits', '_synth', 'synth.mp4'));
 const wide = process.argv.includes('--wide');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumedit-synth-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-synth-'));
 const ff = async (args) => { const r = await run('ffmpeg', ['-hide_banner', '-y', ...args]); if (r.code !== 0) throw new Error(r.out.slice(-800)); };
 
 function voiceOf(job) {

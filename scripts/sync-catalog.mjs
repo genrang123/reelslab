@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GUIDANCE_DIR, TEMPLATES_DIR } from '../packs/registry.mjs';
 
-// Chỉ mẫu gốc (id 3 chữ số, trong repo). Mẫu trong gói (~/.lumreels/packs) không vào catalog.json:
+// Chỉ mẫu gốc (id 3 chữ số, trong repo). Mẫu trong gói (~/.reelslab/packs) không vào catalog.json:
 // packs/registry.mjs listTemplates() tự gộp gốc + gói.
 const G = GUIDANCE_DIR;
 const OUT = path.join(TEMPLATES_DIR, 'catalog.json');

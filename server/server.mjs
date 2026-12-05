@@ -25,6 +25,7 @@ import { handleDraftRoute, initDrafts } from '../packs/drafts-http.mjs';
 import { handleLogRoute, installLogCapture, redact } from './logs.mjs';
 import { readEditJob, EDITS } from '../edit/jobs.mjs';
 import { handleDoctorRoute } from './doctor.mjs';
+import { brandEnv, mirrorEnvForChild } from '../engine/brand.mjs';
 
 installLogCapture(ROOT); // log server vào ring buffer (GET /api/logs/server)
 
@@ -140,8 +141,8 @@ function readBody(req, limit = 64 * 1024) {
 //  video: demo (site/dist/media/<id>.mp4) → video tham chiếu riêng → không có
 const DEMO = path.join(ROOT, 'site', 'dist', 'media');
 const THUMBS = path.join(TEMPLATES, 'thumbs');
-// LUMREELS_NO_REF=1: bỏ qua templates/ref (giả lập máy vừa clone repo; dùng khi chụp ảnh docs).
-const USE_REF = process.env.LUMREELS_NO_REF !== '1';
+// REELSLAB_NO_REF=1 (tương thích LUMREELS_NO_REF=1): bỏ qua templates/ref (giả lập máy vừa clone repo; dùng khi chụp ảnh docs).
+const USE_REF = brandEnv('NO_REF') !== '1';
 function templateList() {
   // gốc + gói (packs/registry.mjs). Mẫu gói: ảnh từ gói (/pack-thumbs/…) hoặc poster SVG; không có video demo.
   return listTemplates().map((t) => {
@@ -392,8 +393,8 @@ tick();
 const PKG_VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 let updateState = null;
 function checkUpdateBg() {
-  if (process.env.LUMREELS_SKIP_UPDATE === '1') return;
-  const p = spawn(process.execPath, [fileURLToPath(new URL('../scripts/update.mjs', import.meta.url)), '--json'], { windowsHide: true });
+  if (brandEnv('SKIP_UPDATE') === '1') return;
+  const p = spawn(process.execPath, [fileURLToPath(new URL('../scripts/update.mjs', import.meta.url)), '--json'], { windowsHide: true, env: mirrorEnvForChild(process.env) });
   let out = '';
   p.stdout.on('data', (d) => { out += d; });
   p.on('error', () => {});
@@ -403,5 +404,5 @@ setTimeout(checkUpdateBg, 3000);
 setInterval(checkUpdateBg, 6 * 3600 * 1000).unref();
 
 server.listen(PORT, HOST, () => {
-  console.log(`LumReels: http://${HOST}:${PORT}  (chế độ mặc định: ${DEFAULT_MODE} → ${resolveMode(DEFAULT_MODE)}; OUTPUT_DIR ${config.outputDir() ? 'có' : 'chưa đặt'})`);
+  console.log(`ReelsLab: http://${HOST}:${PORT}  (chế độ mặc định: ${DEFAULT_MODE} → ${resolveMode(DEFAULT_MODE)}; OUTPUT_DIR ${config.outputDir() ? 'có' : 'chưa đặt'})`);
 });

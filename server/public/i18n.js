@@ -1,18 +1,18 @@
 // Ngôn ngữ giao diện VI / EN. Chỉ dịch chữ giao diện; tên mẫu, nội dung người dùng, lỗi server giữ nguyên.
 // HTML: data-i18n (textContent), data-i18n-placeholder, data-i18n-aria (aria-label).
-// JS: window.I18N.t(key, vars) · I18N.lang · I18N.set('vi'|'en') · I18N.srv(chuỗi server) · sự kiện window 'lumreels:lang'.
+// JS: window.I18N.t(key, vars) · I18N.lang · I18N.set('vi'|'en') · I18N.srv(chuỗi server) · sự kiện window 'reelslab:lang'.
 // Giá trị trong bảng là chuỗi (thay {tên}) hoặc hàm (vars) => chuỗi (dùng cho số nhiều).
 (() => {
   const S = (n) => (n === 1 ? '' : 's');
   const vi = {
-    'meta.title': 'LumReels — dựng video dọc từ mẫu',
+    'meta.title': 'ReelsLab — dựng video dọc từ mẫu',
     'top.tag': 'Chọn mẫu, dán nội dung, AI dựng cảnh, ra MP4 dọc 1080×1920, hoặc khung 16:9, 4:3, 3:4.',
     'lang.group': 'Ngôn ngữ giao diện',
     'lang.vi': 'Tiếng Việt (VI)',
     'lang.en': 'Tiếng Anh (EN)',
 
     'update.hide': 'Ẩn thông báo',
-    'update.text': (v) => `Có ${v.n} cập nhật mới cho LumReels${v.first ? ` (${v.first}${v.n > 1 ? ', …' : ''})` : ''}. Tắt app rồi chạy lại `,
+    'update.text': (v) => `Có ${v.n} cập nhật mới cho ReelsLab${v.first ? ` (${v.first}${v.n > 1 ? ', …' : ''})` : ''}. Tắt app rồi chạy lại `,
     'update.after': ' để cập nhật.',
 
     'tabs.aria': 'Chế độ',
@@ -69,15 +69,15 @@
     'pk.license': 'Giấy phép',
     'pk.provenance': 'Nguồn gốc',
     'pk.id': 'Mã gói',
-    'pk.engine': 'Cần LumReels',
+    'pk.engine': 'Cần ReelsLab',
     'pk.items': 'Số mục',
     'pk.sha': 'Mã kiểm (sha256)',
     'pk.warnHead': (v) => `${v.n} mục có chữ cần đọc kỹ (tô vàng bên dưới). Chữ này không bị chặn, nhưng nên đọc trước khi cài.`,
     'pk.warnItem': 'cần đọc kỹ',
     'pk.showText': 'Xem nguyên văn',
-    'pk.err.not-pack': 'File này không phải gói LumReels (.lumpack).',
+    'pk.err.not-pack': 'File này không phải gói ReelsLab (.lumpack).',
     'pk.err.tooBig': 'File lớn hơn 12 MB.',
-    'pk.err.engine': 'Gói này cần bản LumReels mới hơn. Cập nhật app rồi nhập lại.',
+    'pk.err.engine': 'Gói này cần bản ReelsLab mới hơn. Cập nhật app rồi nhập lại.',
     'pk.err.rejected': 'Gói bị từ chối: nội dung không an toàn hoặc sai định dạng.',
     'pk.err.first': 'Lý do đầu tiên: {e}',
     'pk.err.more': 'Xem tất cả lỗi ({n})',
@@ -129,7 +129,7 @@
     'ex.err.author': 'Điền tên tác giả.',
     'ex.err.id': 'Mã gói phải dạng tac-gia.ten-goi, mỗi nửa 2–24 ký tự.',
     'ex.err.ver': 'Phiên bản phải dạng 1.0.0.',
-    'ex.err.reserved': 'Tên tác giả này dành riêng cho LumReels. Đổi phần trước dấu chấm của mã gói.',
+    'ex.err.reserved': 'Tên tác giả này dành riêng cho ReelsLab. Đổi phần trước dấu chấm của mã gói.',
 
     'picked.none': 'Chưa chọn mẫu. Bấm 1 mẫu sáng màu bên trái.',
     'picked.noneMulti': 'Đang chọn nhiều: bấm các mẫu sáng màu bên trái (tối đa {max}), mỗi mẫu ra 1 video.',
@@ -140,7 +140,7 @@
 
     'viewer.aria': 'Video minh hoạ của mẫu',
     'viewer.close': 'Đóng',
-    'viewer.demo': 'Video demo dựng bằng LumReels. ',
+    'viewer.demo': 'Video demo dựng bằng ReelsLab. ',
     'viewer.ref': 'Video tham chiếu trên máy mày (không có trong repo). ',
 
     'compose.h': 'Nội dung',
@@ -480,7 +480,7 @@
     'man.original': 'Bản đầu tiên',
     'ed.styleHint': '{n} kiểu · cuộn để xem hết',
     'ed.styleAria': (v) => `${v.name}: ${v.summary}`,
-    'ed.setupText': 'Phần Edit video cần thêm Python, model chép lời và model nhận mặt. Bấm Cài ngay, LumReels tự cài hết (chỉ làm một lần).',
+    'ed.setupText': 'Phần Edit video cần thêm Python, model chép lời và model nhận mặt. Bấm Cài ngay, ReelsLab tự cài hết (chỉ làm một lần).',
     'ed.install': 'Cài ngay',
     'ed.installing': 'Đang cài…',
     'ed.installStep': '{step}… ({t})',
@@ -495,7 +495,7 @@
     'ed.fail.NEED_PYTHON': 'Máy chưa có Python 3.10–3.12. Cài theo hướng dẫn dưới rồi bấm Cài lại.',
     'ed.fail.NEED_FFMPEG': 'Máy chưa có ffmpeg. Cài theo hướng dẫn dưới rồi bấm Cài lại.',
     'ed.fail.NEED_NETWORK': 'Tải bị lỗi, kiểm tra mạng rồi bấm Cài lại (phần đã tải xong không phải tải lại).',
-    'ed.fail.NEED_NPM': 'Thiếu font của LumReels: chạy npm install ở thư mục LumReels rồi bấm Cài lại.',
+    'ed.fail.NEED_NPM': 'Thiếu font của ReelsLab: chạy npm install ở thư mục ReelsLab rồi bấm Cài lại.',
     'ed.figuresH': 'Số máy nghe không chắc, chưa đưa lên đồ hoạ, nghe lại giúp',
     'ed.figAt': '{s} s nguồn',
     'ed.figHeard': 'nghe lại: “{h}”',
@@ -821,14 +821,14 @@
   };
 
   const en = {
-    'meta.title': 'LumReels — vertical videos from templates',
+    'meta.title': 'ReelsLab — vertical videos from templates',
     'top.tag': 'Pick a template, paste your text, AI builds the scenes. Out comes a 1080×1920 vertical MP4, or 16:9, 4:3, 3:4.',
     'lang.group': 'Interface language',
     'lang.vi': 'Vietnamese (VI)',
     'lang.en': 'English (EN)',
 
     'update.hide': 'Dismiss',
-    'update.text': (v) => `${v.n} new update${S(v.n)} for LumReels${v.first ? ` (${v.first}${v.n > 1 ? ', …' : ''})` : ''}. Quit the app and run `,
+    'update.text': (v) => `${v.n} new update${S(v.n)} for ReelsLab${v.first ? ` (${v.first}${v.n > 1 ? ', …' : ''})` : ''}. Quit the app and run `,
     'update.after': ' to update.',
 
     'tabs.aria': 'Mode',
@@ -885,15 +885,15 @@
     'pk.license': 'License',
     'pk.provenance': 'Origin',
     'pk.id': 'Pack ID',
-    'pk.engine': 'Needs LumReels',
+    'pk.engine': 'Needs ReelsLab',
     'pk.items': 'Items',
     'pk.sha': 'Checksum (sha256)',
     'pk.warnHead': (v) => `${v.n} item${S(v.n)} contain${v.n === 1 ? 's' : ''} words worth reading closely (highlighted below). They aren’t blocked, but read them before installing.`,
     'pk.warnItem': 'read closely',
     'pk.showText': 'Show full text',
-    'pk.err.not-pack': 'This file isn’t a LumReels pack (.lumpack).',
+    'pk.err.not-pack': 'This file isn’t a ReelsLab pack (.lumpack).',
     'pk.err.tooBig': 'The file is larger than 12 MB.',
-    'pk.err.engine': 'This pack needs a newer LumReels. Update the app, then import again.',
+    'pk.err.engine': 'This pack needs a newer ReelsLab. Update the app, then import again.',
     'pk.err.rejected': 'Pack rejected: unsafe content or wrong format.',
     'pk.err.first': 'First reason: {e}',
     'pk.err.more': 'Show all errors ({n})',
@@ -945,7 +945,7 @@
     'ex.err.author': 'Enter the author name.',
     'ex.err.id': 'Pack ID must look like author.pack-name, each half 2–24 characters.',
     'ex.err.ver': 'Version must look like 1.0.0.',
-    'ex.err.reserved': 'That author name is reserved for LumReels. Change the part before the dot.',
+    'ex.err.reserved': 'That author name is reserved for ReelsLab. Change the part before the dot.',
 
     'picked.none': 'No template yet. Tap a bright one on the left.',
     'picked.noneMulti': 'Multi-pick on: tap bright templates on the left (up to {max}). Each makes one video.',
@@ -956,7 +956,7 @@
 
     'viewer.aria': 'Template preview video',
     'viewer.close': 'Close',
-    'viewer.demo': 'Demo video made with LumReels. ',
+    'viewer.demo': 'Demo video made with ReelsLab. ',
     'viewer.ref': 'Reference video on your machine (not in the repo). ',
 
     'compose.h': 'Your text',
@@ -1296,7 +1296,7 @@
     'man.original': 'First version',
     'ed.styleHint': '{n} styles · scroll to see them all',
     'ed.styleAria': (v) => `${v.name}: ${v.summary}`,
-    'ed.setupText': 'Video editing needs Python, a speech-to-text model and a face model. Click Install now and LumReels sets everything up (one time only).',
+    'ed.setupText': 'Video editing needs Python, a speech-to-text model and a face model. Click Install now and ReelsLab sets everything up (one time only).',
     'ed.install': 'Install now',
     'ed.installing': 'Installing…',
     'ed.installStep': '{step}… ({t})',
@@ -1311,7 +1311,7 @@
     'ed.fail.NEED_PYTHON': "Python 3.10–3.12 isn't installed. Install it as described below, then click Try again.",
     'ed.fail.NEED_FFMPEG': "ffmpeg isn't installed. Install it as described below, then click Try again.",
     'ed.fail.NEED_NETWORK': "The download failed. Check your connection, then click Try again (finished parts won't download again).",
-    'ed.fail.NEED_NPM': 'LumReels fonts are missing: run npm install in the LumReels folder, then click Try again.',
+    'ed.fail.NEED_NPM': 'ReelsLab fonts are missing: run npm install in the ReelsLab folder, then click Try again.',
     'ed.figuresH': "Numbers the machine wasn't sure it heard, left off the graphics: please listen again",
     'ed.figAt': '{s} s in source',
     'ed.figHeard': 'heard again as: “{h}”',
@@ -1671,10 +1671,41 @@
     [/^(\d+) chỉ số lệch$/, '$1 measures off'],
   ];
 
+  // Bộ lưu trình duyệt có tương thích ngược: ưu tiên khoá reelslab.* / reelslab-*, rơi về lumreels.* / lumreels-* khi khoá mới chưa đặt.
+  function legacyStorageKey(k) {
+    if (k.startsWith('reelslab.')) return 'lumreels.' + k.slice(9);
+    if (k.startsWith('reelslab-')) return 'lumreels-' + k.slice(9);
+    return null;
+  }
+  const storage = {
+    getRaw(k) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) return v;
+        const leg = legacyStorageKey(k);
+        return leg ? localStorage.getItem(leg) : null;
+      } catch { return null; }
+    },
+    setRaw(k, v) { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+        const leg = legacyStorageKey(k);
+        if (leg) localStorage.removeItem(leg);
+      } catch { /* bỏ qua */ }
+    },
+    getJson(k, d = null) {
+      const raw = storage.getRaw(k);
+      if (raw == null) return d;
+      try { return JSON.parse(raw); } catch { return d; }
+    },
+    setJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* đầy / riêng tư: bỏ qua */ } },
+  };
+  window.ReelsLabStorage = storage;
+
   const TABLE = { vi, en };
-  const KEY = 'lumreels.lang';
-  let lang = 'vi';
-  try { lang = localStorage.getItem(KEY) || ''; } catch { lang = ''; }
+  const KEY = 'reelslab.lang';
+  let lang = storage.getRaw(KEY) || '';
   if (lang !== 'vi' && lang !== 'en') lang = /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
 
   function t(key, vars = {}) {
@@ -1703,11 +1734,11 @@
     if (next !== 'vi' && next !== 'en') return;
     const changed = next !== lang;
     lang = next;
-    try { localStorage.setItem(KEY, lang); } catch { /* bỏ qua */ }
+    storage.setRaw(KEY, lang);
     document.documentElement.lang = lang;
     apply();
     syncSwitch();
-    if (changed) window.dispatchEvent(new CustomEvent('lumreels:lang', { detail: { lang } }));
+    if (changed) window.dispatchEvent(new CustomEvent('reelslab:lang', { detail: { lang } }));
   }
 
   /** Panel tự chứa thêm bảng chữ riêng: I18N.extend({ 'k': 'vi' }, { 'k': 'en' }). Khoá có sẵn không bị ghi đè. */

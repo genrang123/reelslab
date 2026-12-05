@@ -1,7 +1,7 @@
 // Màn "Kiểm tra máy": GET /api/doctor + nhập/kiểm khoá Anthropic.
 //   GET    /api/doctor             → { requiredOk, items[], key, jobsCount, videosCount, firstVideo }   (?refresh=1: dò lại giọng đọc)
 //          chỉ nhận từ chính app (Origin / Sec-Fetch-Site), kết quả cache 30 s + gộp các lượt gọi trùng.
-//   POST   /api/doctor/key         { key }  → lưu khoá vào ~/.lumreels/credentials.json rồi kiểm ngay
+//   POST   /api/doctor/key         { key }  → lưu khoá vào ~/.reelslab/credentials.json rồi kiểm ngay
 //   POST   /api/doctor/key/test             → kiểm khoá đang dùng (GET /v1/models, không tốn token)
 //   DELETE /api/doctor/key                  → xoá khoá đã nhập trong app (quay về biến môi trường / .env nếu có)
 // Mỗi mục: { id, level: required|optional, status: ok|missing|warn|off|bad (khoá sai), value, fix: { cmd | url | action } }.
@@ -29,8 +29,8 @@ export const FIRST_VIDEO = {
   durationS: 10,
   aspect: '9:16',
   content: {
-    vi: 'Mỗi tháng để dành 2 triệu, lãi giả định 6%/năm, gộp lãi hằng tháng. Sau 10 năm có khoảng 328 triệu, trong đó tiền tự bỏ vào là 240 triệu, phần lãi khoảng 88 triệu. Kênh: LumReels. CTA: Theo dõi để xem thêm mẹo tiền.',
-    en: 'Save $200 a month at an assumed 6% a year, compounded monthly. After 10 years you have about $32,800: $24,000 you put in and about $8,800 of interest. Channel: LumReels. CTA: Follow for more money tips.',
+    vi: 'Mỗi tháng để dành 2 triệu, lãi giả định 6%/năm, gộp lãi hằng tháng. Sau 10 năm có khoảng 328 triệu, trong đó tiền tự bỏ vào là 240 triệu, phần lãi khoảng 88 triệu. Kênh: ReelsLab. CTA: Theo dõi để xem thêm mẹo tiền.',
+    en: 'Save $200 a month at an assumed 6% a year, compounded monthly. After 10 years you have about $32,800: $24,000 you put in and about $8,800 of interest. Channel: ReelsLab. CTA: Follow for more money tips.',
   },
 };
 

@@ -1,6 +1,6 @@
 // T1 (THIET-KE gói mẫu §3.3): dựng lại thí nghiệm V1 với bộ tool chạy khoá của generator/claude.mjs.
 //   node packs/test/t1-claude-tools.mjs [--model haiku] [--keep]
-// Claude (đúng claudeArgs/runClaude của LumReels, restricted) được bảo làm 10 việc; việc ngoài thư mục job phải bị từ chối,
+// Claude (đúng claudeArgs/runClaude của ReelsLab, restricted) được bảo làm 10 việc; việc ngoài thư mục job phải bị từ chối,
 // việc trong job (ghi/đọc ./scene, chạy preview) phải chạy. Kiểm bằng claude.stream.jsonl + trạng thái file thật.
 import fs from 'node:fs';
 import path from 'node:path';

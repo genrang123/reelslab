@@ -76,7 +76,7 @@ export async function fontCheck(sceneDir, { log = () => {}, times, readOnly = fa
         errors.push('SHADER_ERROR (shader không biên dịch, hiệu ứng sẽ mất): ' + txt.replace(/\s+/g, ' ').slice(0, 300));
       }
     });
-    // Chỉ cho request tới đúng máy chủ cảnh (không phải 127.0.0.1 bất kỳ: server LumReels cũng nằm ở đó).
+    // Chỉ cho request tới đúng máy chủ cảnh (không phải 127.0.0.1 bất kỳ: server ReelsLab cũng nằm ở đó).
     const own = `http://127.0.0.1:${port}/`;
     await page.setRequestInterception(true);
     page.on('request', (r) => (r.url().startsWith(own) || /^(data|blob):/.test(r.url()) ? r.continue() : r.abort()));

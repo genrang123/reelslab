@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LumReels: video dọc 9:16 dựng bằng code, theo mẫu phong cách</title>
-<meta name="description" content="LumReels biến nội dung chữ thành video dọc 9:16. Chọn một mẫu phong cách, AI viết cảnh HTML/SVG/WebGL rồi render MP4. Nối được Claude, ChatGPT qua MCP. Sắp mở mã nguồn MIT.">
+<title>ReelsLab: video dọc 9:16 dựng bằng code, theo mẫu phong cách</title>
+<meta name="description" content="ReelsLab biến nội dung chữ thành video dọc 9:16. Chọn một mẫu phong cách, AI viết cảnh HTML/SVG/WebGL rồi render MP4. Nối được Claude, ChatGPT qua MCP. Sắp mở mã nguồn MIT.">
 <link rel="canonical" href="{{SITE_URL}}/">
 <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0E0D" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LumReels">
+<meta property="og:site_name" content="ReelsLab">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="{{SITE_URL}}/">
-<meta property="og:title" content="LumReels: video dọc dựng bằng code">
-<meta property="og:description" content="Đưa nội dung, chọn mẫu phong cách. AI viết cảnh, LumReels render MP4 1080×1920. Nối Claude, ChatGPT qua MCP.">
+<meta property="og:title" content="ReelsLab: video dọc dựng bằng code">
+<meta property="og:description" content="Đưa nội dung, chọn mẫu phong cách. AI viết cảnh, ReelsLab render MP4 1080×1920. Nối Claude, ChatGPT qua MCP.">
 <meta property="og:image" content="{{SITE_URL}}/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LumReels","applicationCategory":"MultimediaApplication","operatingSystem":"Windows, macOS, Linux","url":"{{SITE_URL}}/","description":"Dựng video dọc 9:16 bằng code theo mẫu phong cách: AI viết cảnh HTML/SVG/WebGL, render MP4. Nối AI agent qua MCP, CLI, REST.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Lumtek"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ReelsLab","applicationCategory":"MultimediaApplication","operatingSystem":"Windows, macOS, Linux","url":"{{SITE_URL}}/","description":"Dựng video dọc 9:16 bằng code theo mẫu phong cách: AI viết cảnh HTML/SVG/WebGL, render MP4. Nối AI agent qua MCP, CLI, REST.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Lumtek"}}
 </script>
 </head>
 <body>
@@ -33,9 +33,9 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="#" aria-label="LumReels, về đầu trang">
+    <a class="logo" href="#" aria-label="ReelsLab, về đầu trang">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4" class="logo-frame"/><path d="M13 11v10l8-5z" class="logo-play"/></svg>
-      <span>LumReels</span>
+      <span>ReelsLab</span>
     </a>
     <nav class="nav" aria-label="Mục chính">
       <a href="#moi">Mới</a>
@@ -58,7 +58,7 @@
       <div class="hero-copy">
         <p class="kicker"><span class="dot" aria-hidden="true"></span>Mã nguồn mở MIT</p>
         <h1>Video dọc,<br><em>dựng bằng code.</em></h1>
-        <p class="lead">Đưa nội dung. Chọn một mẫu phong cách. AI viết cảnh HTML, SVG, WebGL. LumReels render ra MP4 9:16.</p>
+        <p class="lead">Đưa nội dung. Chọn một mẫu phong cách. AI viết cảnh HTML, SVG, WebGL. ReelsLab render ra MP4 9:16.</p>
         <p class="lead-sub">Bạn tự làm, hoặc để Claude, ChatGPT làm giúp qua MCP.</p>
         <div class="cta">
           <a class="btn btn-primary" href="#mau">Xem {{COUNT}} video mẫu</a>
@@ -125,7 +125,7 @@
       <div class="sec-head">
         <p class="eyebrow">Thư viện mẫu</p>
         <h2 id="mau-h">Mỗi mẫu là một phong cách.<br>Nội dung là của bạn.</h2>
-        <p class="sec-lead">{{COUNT}} video dưới đây do LumReels tự dựng từ kịch bản ngắn. Rê chuột hoặc chạm để xem.</p>
+        <p class="sec-lead">{{COUNT}} video dưới đây do ReelsLab tự dựng từ kịch bản ngắn. Rê chuột hoặc chạm để xem.</p>
       </div>
 
       <div class="filters" role="group" aria-label="Lọc mẫu">
@@ -147,7 +147,7 @@
 {{GALLERY}}
       </ul>
       <p class="empty" id="empty" hidden>Chưa có mẫu nào khớp bộ lọc này. <button type="button" class="link" id="reset">Bỏ lọc</button></p>
-      <p class="note">Thư viện lớn dần theo đợt dựng thử. Tên phong cách do LumReels đặt.</p>
+      <p class="note">Thư viện lớn dần theo đợt dựng thử. Tên phong cách do ReelsLab đặt.</p>
     </div>
   </section>
 
@@ -235,22 +235,22 @@
           <p>Thêm vào <code>claude_desktop_config.json</code>, khởi động lại Claude Desktop:</p>
 <pre><code>{
   "mcpServers": {
-    "lumreels": {
+    "reelslab": {
       "command": "node",
-      "args": ["/đường/dẫn/lumreels/mcp/server.mjs"]
+      "args": ["/đường/dẫn/ReelsLab/mcp/server.mjs"]
     }
   }
 }</code></pre>
         </div>
         <div role="tabpanel" id="p-cc" aria-labelledby="t-cc" class="panel" hidden>
           <p>Một lệnh:</p>
-<pre><code>claude mcp add lumreels -- node /đường/dẫn/lumreels/mcp/server.mjs</code></pre>
+<pre><code>claude mcp add reelslab -- node /đường/dẫn/ReelsLab/mcp/server.mjs</code></pre>
         </div>
         <div role="tabpanel" id="p-cx" aria-labelledby="t-cx" class="panel" hidden>
           <p>Thêm vào <code>~/.codex/config.toml</code>:</p>
-<pre><code>[mcp_servers.lumreels]
+<pre><code>[mcp_servers.reelslab]
 command = "node"
-args = ["/đường/dẫn/lumreels/mcp/server.mjs"]</code></pre>
+args = ["/đường/dẫn/ReelsLab/mcp/server.mjs"]</code></pre>
         </div>
         <div role="tabpanel" id="p-cli" aria-labelledby="t-cli" class="panel" hidden>
           <p>Cho người và cho agent chạy lệnh shell:</p>
@@ -275,7 +275,7 @@ GET  /api/templates   ·   POST /api/jobs/&lt;jobId&gt;/render</code></pre>
       <div class="agent-grid">
         <div class="ask">
           <p class="ask-label">Ví dụ câu bạn nói với Claude hoặc ChatGPT</p>
-          <blockquote>"Dùng LumReels, tìm mẫu kiểu truyện tin nhắn. Làm video 8 giây với đoạn này: <i>Mẹ lần đầu nhắn tin hỏi con tháng này tiêu hết bao nhiêu</i>. Render xong gửi mình file."</blockquote>
+          <blockquote>"Dùng ReelsLab, tìm mẫu kiểu truyện tin nhắn. Làm video 8 giây với đoạn này: <i>Mẹ lần đầu nhắn tin hỏi con tháng này tiêu hết bao nhiêu</i>. Render xong gửi mình file."</blockquote>
           <p class="ask-foot">Agent sẽ gọi <code>list_templates</code> → <code>create_video</code> → <code>get_job</code>.</p>
         </div>
         <div class="tools">
@@ -304,11 +304,12 @@ GET  /api/templates   ·   POST /api/jobs/&lt;jobId&gt;/render</code></pre>
         <p class="sec-lead">Cần Node 22 trở lên, ffmpeg và Google Chrome. Đã chạy trên Windows 11.</p>
       </div>
       <div>
-<pre class="pre-lg"><code>git clone {{GITHUB}}
-cd lumreels
+<pre class="pre-lg"><code>gh repo clone {{GITHUB_REPO}} ReelsLab
+cd ReelsLab
 npm install
 npm start          # mở http://127.0.0.1:4400</code></pre>
         <ul class="env">
+          <li>Repo GitHub đang ở chế độ riêng tư: đăng nhập sẵn bằng <code>gh auth login</code> (hoặc dùng <code>git clone {{GITHUB}}.git ReelsLab</code> với Git đã xác thực / <code>gh auth setup-git</code>).</li>
           <li><code>ANTHROPIC_API_KEY</code> trong <code>.env</code>: app tự sinh cảnh. Không có thì dùng Claude Code hoặc để agent tự viết.</li>
           <li><code>OUTPUT_DIR</code>: thư mục nhận MP4, ví dụ thư mục Google Drive trên máy.</li>
         </ul>
@@ -323,7 +324,7 @@ npm start          # mở http://127.0.0.1:4400</code></pre>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><strong>LumReels</strong> · © 2026 Lumtek · Giấy phép MIT</p>
+    <p><strong>ReelsLab</strong> · © 2026 Lumtek · Giấy phép MIT</p>
     <p class="foot-sub">Font Be Vietnam Pro (<a href="fonts/OFL-be-vietnam-pro.txt">OFL</a>). Cập nhật {{BUILD_DATE}}.</p>
   </div>
 </footer>

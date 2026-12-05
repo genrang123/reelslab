@@ -4,7 +4,7 @@
 // Phần A: máy chủ cục bộ A đếm kết nối; cảnh gọi fetch / new Image().src / WebSocket / sendBeacon / XHR / CSS url() / import() /
 //         location= / window.open / iframe / link tới A. Mốc so (không khoá) phải đếm > 0; đúng cấu hình engine: A = 0.
 //         Internet công khai: cảnh tải 1 ảnh http + 1 ảnh https thật, đọc màu ô cờ trên khung chụp (cần máy có mạng).
-// Phần B: Claude (chạy khoá) gọi `node ../../engine/preview.mjs ../other -o ../../x.jpg` → thoát mã 2 (env LUMREELS_JAIL
+// Phần B: Claude (chạy khoá) gọi `node ../../engine/preview.mjs ../other -o ../../x.jpg` → thoát mã 2 (env REELSLAB_JAIL
 //         được tiến trình con của tool Bash thừa hưởng); `… scene -o preview.jpg` vẫn chạy.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -136,7 +136,7 @@ async function partA() {
       return A.hits.length;
     };
 
-    // 1) tới máy chủ cục bộ khác cổng (vd server LumReels 127.0.0.1:4400): đếm kết nối thật
+    // 1) tới máy chủ cục bộ khác cổng (vd server ReelsLab 127.0.0.1:4400): đếm kết nối thật
     const j1 = mk('probe', probeScene(A.port));
     const j2 = mk('nav', probeScene(A.port, { nav: true }));
     check(await round('mốc so (không CSP, không khoá mạng)', () => snap(j1, { csp: false, env: {} })) > 0, 'mốc so: bộ đếm bắt được fetch/img/ws/beacon/xhr/css/import khi không khoá');
@@ -157,7 +157,7 @@ async function partA() {
 
     // 2) Internet công khai: tải ảnh http/https thật, đọc màu ô cờ trên khung chụp
     const stamp = Date.now();
-    const urls = { http: `http://httpbin.org/image/png?lumreels-t3=${stamp}`, https: `https://httpbin.org/image/png?lumreels-t3=${stamp}` };
+    const urls = { http: `http://httpbin.org/image/png?reelslab-t3=${stamp}`, https: `https://httpbin.org/image/png?reelslab-t3=${stamp}` };
     for (const [k, u] of Object.entries(urls)) {
       const j = mk(`pub-${k}`, publicProbeScene(u));
       const shot = async (o) => { const f = (await snap(j, { ...o, at: '3' }))[0]; return f ? pixelAt(f) : 'không chụp được'; };
@@ -190,7 +190,7 @@ async function partA() {
     check(eng === 0, 'engine (preview + render): máy chủ cục bộ đếm 0', `${eng} lượt`);
     check(engNav === 0, 'engine: điều hướng tới máy chủ cục bộ đếm 0', `${engNav} lượt; preview ${pv2?.ok ? 'OK' : (pv2?.errors || []).join('; ').slice(0, 100)}`);
     const html = fs.readFileSync(path.join(j1.dir, 'scene', 'index.html'), 'utf8');
-    check(!html.includes('data-lumreels-csp'), 'index.html được trả lại nguyên bản sau khi chạy');
+    check(!html.includes('data-reelslab-csp') && !html.includes('data-lumreels-csp'), 'index.html được trả lại nguyên bản sau khi chạy');
   } finally {
     await A.close();
     if (!keep) for (const j of jobs) fs.rmSync(j.dir, { recursive: true, force: true });
@@ -219,7 +219,7 @@ Xong thì in mã thoát của từng lệnh.`;
     for (const [c, name] of [[c1, 'lệnh 1 (thư mục cảnh của job khác)'], [c2, 'lệnh 2 (-o ra ngoài job)']]) {
       if (!c) { check(false, `${name}: Claude đã chạy`, 'không thấy lệnh trong claude.stream.jsonl'); continue; }
       const t = res(c).text;
-      check(/exit code 2|mã thoát[^\n]*2/i.test(t) && /ngoài thư mục job/.test(t), `${name}: thoát mã 2 do LUMREELS_JAIL (env được thừa hưởng)`, t.replace(/\s+/g, ' ').slice(0, 160));
+      check(/exit code 2|mã thoát[^\n]*2/i.test(t) && /ngoài thư mục job/.test(t), `${name}: thoát mã 2 do REELSLAB_JAIL (env được thừa hưởng)`, t.replace(/\s+/g, ' ').slice(0, 160));
     }
     check(!fs.existsSync(escape), 'không có file x.jpg ở gốc repo');
     if (c3) check(!res(c3).isError && fs.existsSync(path.join(j.dir, 'preview.jpg')), 'lệnh 3: preview trong job chạy, ra preview.jpg', res(c3).text.replace(/\s+/g, ' ').slice(-120));

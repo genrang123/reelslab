@@ -1,5 +1,5 @@
-// T6 (P2 gói mẫu): REST packs/http.mjs trên 1 server ĐANG CHẠY với LUMREELS_HOME tạm (không đụng ~/.lumreels thật).
-//   PORT=4480 LUMREELS_HOME=<thư mục tạm> node server/server.mjs      rồi      node packs/test/t6-http.mjs 4480
+// T6 (P2 gói mẫu): REST packs/http.mjs trên 1 server ĐANG CHẠY với REELSLAB_HOME tạm (không đụng ~/.reelslab thật).
+//   PORT=4480 REELSLAB_HOME=<thư mục tạm> node server/server.mjs      rồi      node packs/test/t6-http.mjs 4480
 // Kiểm: Origin lạ → 403 cho inspect/install/export/xoá; inspect không ghi gì vào packs/; install cần đúng fileSha256 đã xem;
 //       cài trùng → 409; gói tên <img onerror> bị từ chối và chữ trả về chỉ là dữ liệu; ảnh webp + nosniff;
 //       /api/templates có mẫu gói với nhãn nguồn; xuất gói "Của tôi" rồi đọc lại được; tác giả dành riêng → 400; gỡ → 404 sau đó.
@@ -25,7 +25,7 @@ function req({ method = 'GET', p, headers = {}, body }) {
   });
 }
 function multipart(buf, name = 'pack.lumpack') {
-  const b = 'LumT6Boundary';
+  const b = 'ReelsLabT6Boundary';
   const body = Buffer.concat([Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: application/json\r\n\r\n`), buf, Buffer.from(`\r\n--${b}--\r\n`)]);
   return { body, headers: { 'Content-Type': `multipart/form-data; boundary=${b}`, 'Content-Length': String(body.length) } };
 }
@@ -33,7 +33,7 @@ const inspect = (buf, origin = SELF) => { const m = multipart(buf); return req({
 const json = (method, p, obj, origin = SELF) => { const body = Buffer.from(JSON.stringify(obj)); return req({ method, p, headers: { 'Content-Type': 'application/json', 'Content-Length': String(body.length), Origin: origin }, body }); };
 
 const list0 = await req({ p: '/api/packs' });
-if (list0.code !== 200) { console.log(`Không gọi được ${SELF}/api/packs (${list0.code}). Chạy server với LUMREELS_HOME tạm trước.`); process.exit(2); }
+if (list0.code !== 200) { console.log(`Không gọi được ${SELF}/api/packs (${list0.code}). Chạy server với REELSLAB_HOME tạm trước.`); process.exit(2); }
 if (list0.json.packs.some((x) => x.id === 'thu.goi-thu')) { console.log('Gói thu.goi-thu đang cài trên server này: gỡ trước rồi chạy lại.'); process.exit(2); }
 const buf = fs.readFileSync(PACK);
 

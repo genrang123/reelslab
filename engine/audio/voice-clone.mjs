@@ -12,10 +12,11 @@ import { readWav, writeWav, normalizeRms } from './dsp.mjs';
 import { synthVoice } from './voice.mjs';
 import { ttsAvailable } from './prefs.mjs';
 import { venvPython, WHISPER_MODEL } from '../../edit/env.mjs';
-import { cloneDir, newCloneId, cleanName, cleanRefText, readClone, writeClone, VOICES_DIR } from './voice-store.mjs';
+import { cloneDir, newCloneId, cleanName, cleanRefText, readClone, writeClone, voicesDir } from './voice-store.mjs';
+import { brandEnv, mirrorEnvForChild } from '../brand.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PY = process.env.LUMREELS_PYTHON || 'python';
+const pyBin = () => brandEnv('PYTHON') || 'python';
 const SR = 48000;
 export const CLONE_LIMITS = { minS: 10, maxS: 180, maxBytes: 30 * 1024 * 1024, refMinS: 8, refMaxS: 15 };
 export const CLONE_EXT = new Set(['.wav', '.mp3', '.m4a', '.ogg', '.webm', '.oga', '.opus']);
@@ -27,10 +28,11 @@ const hasModule = (py, m) => {
   try { return spawnSync(py, ['-c', `import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('${m}') else 1)`], { windowsHide: true, timeout: 20000 }).status === 0; } catch { return false; }
 };
 let whisperPy;
-/** Python có faster-whisper: edit/.venv (LumReels Edit) trước, rồi Python của máy. null = không có. */
+/** Python có faster-whisper: edit/.venv (ReelsLab Edit) trước, rồi Python của máy. null = không có. */
 export function whisperPython() {
   if (whisperPy !== undefined) return whisperPy;
-  const cands = [venvPython(), PY].filter((p, i, a) => a.indexOf(p) === i && (p === PY || fs.existsSync(p)));
+  const py = pyBin();
+  const cands = [venvPython(), py].filter((p, i, a) => a.indexOf(p) === i && (p === py || fs.existsSync(p)));
   whisperPy = cands.find((p) => hasModule(p, 'faster_whisper')) || null;
   return whisperPy;
 }
@@ -38,8 +40,8 @@ export function whisperPython() {
 export async function transcribe(file, { lang = 'vi', log = () => {} } = {}) {
   const py = whisperPython();
   if (!py) return null;
-  const model = process.env.LUMREELS_WHISPER || WHISPER_MODEL;
-  const r = await run(py, ['-X', 'utf8', path.join(HERE, 'whisper_ref.py'), file, model, lang], { env: { ...process.env, PYTHONIOENCODING: 'utf-8', HF_HUB_DISABLE_TELEMETRY: '1' }, timeoutMs: 10 * 60 * 1000 });
+  const model = brandEnv('WHISPER') || WHISPER_MODEL;
+  const r = await run(py, ['-X', 'utf8', path.join(HERE, 'whisper_ref.py'), file, model, lang], { env: mirrorEnvForChild({ ...process.env, PYTHONIOENCODING: 'utf-8', HF_HUB_DISABLE_TELEMETRY: '1' }), timeoutMs: 10 * 60 * 1000 });
   const line = r.out.split(/\r?\n/).reverse().find((l) => l.startsWith('{"ok"'));
   try {
     const j = JSON.parse(line);
@@ -53,7 +55,7 @@ export async function transcribe(file, { lang = 'vi', log = () => {} } = {}) {
 export async function detectSpeech(file) {
   const py = whisperPython();
   if (!py) return null;
-  const r = await run(py, ['-X', 'utf8', path.join(HERE, 'whisper_ref.py'), '--vad', file], { env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, timeoutMs: 120000 });
+  const r = await run(py, ['-X', 'utf8', path.join(HERE, 'whisper_ref.py'), '--vad', file], { env: mirrorEnvForChild({ ...process.env, PYTHONIOENCODING: 'utf-8' }), timeoutMs: 120000 });
   try { const j = JSON.parse(r.out.split(/\r?\n/).reverse().find((l) => l.startsWith('{"ok"'))); return j.ok ? j.speech : null; } catch { return null; }
 }
 
@@ -214,5 +216,5 @@ export async function finishClone(id, { log = () => {} } = {}) {
 
 /** Đủ để tạo giọng nhân bản không (VieNeu trên máy). */
 export function cloneSupport() {
-  return { vieneu: ttsAvailable().vieneu, whisper: !!whisperPython(), dir: VOICES_DIR };
+  return { vieneu: ttsAvailable().vieneu, whisper: !!whisperPython(), dir: voicesDir() };
 }

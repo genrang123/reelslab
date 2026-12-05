@@ -6,9 +6,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { lintGuidance, lintEditStyle, lintWebp } from './lint.mjs';
 import {
-  packsDir, packDir, validPackId, validSlug, RESERVED_AUTHORS, KINDS, readPackManifest, resolveTemplate, resolveEditStyle,
+  packsDir, packDir, legacyPackDir, validPackId, validSlug, RESERVED_AUTHORS, KINDS, readPackManifest, resolveTemplate, resolveEditStyle,
   parsePackRef, listPacks,
 } from './registry.mjs';
+import { OFFICIAL_PACK_AUTHORS } from '../engine/brand.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const ENGINE_VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version; } catch { return '0.0.0'; } })();
@@ -58,7 +59,7 @@ export function readPack(input, { source = 'file' } = {}) {
   let j;
   try { j = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buf)); } catch { return { ...fail('không phải file gói (.lumpack là JSON UTF-8)'), fileSha256 }; }
   if (!j || typeof j !== 'object' || Array.isArray(j)) return { ...fail('không phải file gói'), fileSha256 };
-  if (j.lumpack !== 1) return { ...fail('không phải gói LumReels (thiếu "lumpack": 1) hoặc định dạng mới hơn'), fileSha256 };
+  if (j.lumpack !== 1) return { ...fail('không phải gói ReelsLab (thiếu "lumpack": 1) hoặc định dạng mới hơn'), fileSha256 };
   const extra = Object.keys(j).filter((k) => !TOP_KEYS.includes(k));
   if (extra.length) errors.push(`khoá lạ ở gói: ${extra.slice(0, 5).join(', ')}`);
   const str = (v, max, name, { required = true } = {}) => {
@@ -70,7 +71,7 @@ export function readPack(input, { source = 'file' } = {}) {
   else {
     const author = j.id.split('.')[0];
     if (author === 'local' && source !== 'local') errors.push('tác giả "local" chỉ dành cho mẫu tự tạo trên máy');
-    if (['lumreels', 'lumtek'].includes(author) && source !== 'export') errors.push(`tác giả "${author}" chỉ nhận khi có chữ ký hợp lệ (bản này chưa kiểm chữ ký)`);
+    if (OFFICIAL_PACK_AUTHORS.includes(author) && source !== 'export') errors.push(`tác giả "${author}" chỉ nhận khi có chữ ký hợp lệ (bản này chưa kiểm chữ ký)`);
   }
   if (typeof j.version !== 'string' || !SEMVER.test(j.version)) errors.push('version phải dạng 1.0.0');
   str(j.name, 60, 'name'); str(j.nameEn, 60, 'nameEn', { required: false }); str(j.description, 300, 'description', { required: false });
@@ -82,7 +83,7 @@ export function readPack(input, { source = 'file' } = {}) {
   }
   if (!LICENSES.includes(j.license)) errors.push(`license phải là 1 trong ${LICENSES.join(', ')}`);
   if (!j.engine || typeof j.engine !== 'object' || Object.keys(j.engine).some((k) => k !== 'min') || typeof j.engine.min !== 'string' || !SEMVER.test(j.engine.min)) errors.push('engine phải là {min: "x.y.z"}');
-  else if (cmpVersion(j.engine.min, ENGINE_VERSION) > 0) errors.push(`gói cần LumReels ≥ ${j.engine.min} (máy này: ${ENGINE_VERSION})`);
+  else if (cmpVersion(j.engine.min, ENGINE_VERSION) > 0) errors.push(`gói cần ReelsLab ≥ ${j.engine.min} (máy này: ${ENGINE_VERSION})`);
   if (j.createdAt !== undefined && (typeof j.createdAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(j.createdAt))) errors.push('createdAt phải dạng YYYY-MM-DD');
   if (!PROVENANCE.includes(j.provenance)) errors.push(`provenance phải là 1 trong ${PROVENANCE.join(', ')}`);
   if (j.sig !== null && j.sig !== undefined) warnings.push('gói có chữ ký nhưng bản này chưa kiểm chữ ký: bỏ qua (không nới quyền)');
@@ -180,9 +181,9 @@ export function installPack(pack, { source = 'file', replace = false } = {}) {
 /** Gỡ cả gói. local.mine (mẫu tự tạo) không gỡ cả gói được. Job cũ vẫn chạy lại được (PROMPT.md đã chụp guidance). */
 export function uninstallPack(packId) {
   if (packId === 'local.mine') throw new Error('không gỡ cả local.mine được, chỉ xoá từng mục');
-  const d = packDir(packId);
-  if (!fs.existsSync(path.join(d, 'pack.json'))) throw new Error(`chưa cài gói ${packId}`);
-  fs.rmSync(d, { recursive: true, force: true });
+  const dirs = [packDir(packId), legacyPackDir(packId)].filter((d) => d && fs.existsSync(path.join(d, 'pack.json')));
+  if (!dirs.length) throw new Error(`chưa cài gói ${packId}`);
+  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
   return true;
 }
 
@@ -190,17 +191,26 @@ export function uninstallPack(packId) {
 export function removeItem(packId, kind, slug) {
   if (!String(packId).startsWith('local.')) throw new Error('chỉ xoá từng mục được với mẫu tự tạo; gói cộng đồng thì gỡ cả gói');
   if (!KINDS[kind] || !validSlug(slug)) throw new Error('mục không hợp lệ');
-  const d = packDir(packId);
-  const man = readPackManifest(packId);
-  if (!man?.items?.some((x) => x.kind === kind && x.slug === slug)) throw new Error(`không thấy mục ${kind} ${slug} trong ${packId}`);
-  const items = man.items.filter((x) => !(x.kind === kind && x.slug === slug));
-  if (!items.length) { fs.rmSync(d, { recursive: true, force: true }); return { removed: true, packRemoved: true }; }
-  const tmp = path.join(d, `.pack-${crypto.randomBytes(4).toString('hex')}.json`);
-  fs.writeFileSync(tmp, JSON.stringify({ ...man, items }, null, 2));
-  fs.renameSync(tmp, path.join(d, 'pack.json'));
-  fs.rmSync(path.join(d, KINDS[kind], `${slug}.md`), { force: true });
-  fs.rmSync(path.join(d, 'thumbs', `${kind}-${slug}.webp`), { force: true });
-  return { removed: true, packRemoved: false };
+  const dirs = [packDir(packId), legacyPackDir(packId)].filter(Boolean);
+  let removed = false;
+  let packRemoved = false;
+  for (const d of dirs) {
+    let man = null;
+    try { man = JSON.parse(fs.readFileSync(path.join(d, 'pack.json'), 'utf8')); } catch { continue; }
+    if (!man?.items?.some((x) => x.kind === kind && x.slug === slug)) continue;
+    removed = true;
+    const items = man.items.filter((x) => !(x.kind === kind && x.slug === slug));
+    if (!items.length) { fs.rmSync(d, { recursive: true, force: true }); packRemoved = true; }
+    else {
+      const tmp = path.join(d, `.pack-${crypto.randomBytes(4).toString('hex')}.json`);
+      fs.writeFileSync(tmp, JSON.stringify({ ...man, items }, null, 2));
+      fs.renameSync(tmp, path.join(d, 'pack.json'));
+      fs.rmSync(path.join(d, KINDS[kind], `${slug}.md`), { force: true });
+      fs.rmSync(path.join(d, 'thumbs', `${kind}-${slug}.webp`), { force: true });
+    }
+  }
+  if (!removed) throw new Error(`không thấy mục ${kind} ${slug} trong ${packId}`);
+  return { removed: true, packRemoved: packRemoved && !readPackManifest(packId) };
 }
 
 /** "009" | "template:009" | "style:sach-gon" | "tac-gia.goi/slug" → {kind, ref, file, thumbFile, slug, blurb} */

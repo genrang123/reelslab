@@ -97,9 +97,26 @@ export async function postJSON(url, body) {
   return j;
 }
 export const store = {
-  get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* đầy / riêng tư: bỏ qua */ } },
-  del(k) { try { localStorage.removeItem(k); } catch { /* bỏ qua */ } },
+  get(k, d = null) {
+    if (window.ReelsLabStorage) return window.ReelsLabStorage.getJson(k, d);
+    try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; }
+  },
+  set(k, v) {
+    if (window.ReelsLabStorage) return window.ReelsLabStorage.setJson(k, v);
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* đầy / riêng tư: bỏ qua */ }
+  },
+  del(k) {
+    if (window.ReelsLabStorage) return window.ReelsLabStorage.del(k);
+    try { localStorage.removeItem(k); } catch { /* bỏ qua */ }
+  },
+  getRaw(k) {
+    if (window.ReelsLabStorage) return window.ReelsLabStorage.getRaw(k);
+    try { return localStorage.getItem(k); } catch { return null; }
+  },
+  setRaw(k, v) {
+    if (window.ReelsLabStorage) return window.ReelsLabStorage.setRaw(k, v);
+    try { localStorage.setItem(k, v); } catch { /* bỏ qua */ }
+  },
 };
 /** "*Giá* tăng" → [{w, hi}] (như edit/manual.mjs lineTokens) */
 export function tokens(text) {

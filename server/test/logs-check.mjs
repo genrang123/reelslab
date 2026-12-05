@@ -134,7 +134,7 @@ if (port) {
     const v = JSON.parse(r.body);
     ok(r.code === 200 && v.failed && v.lines.length > 0, `nhật ký job lỗi ${bad.id}: ${v.why || 'không mã'} · bước ${v.step}`);
     const d = await get('/api/logs/job/' + bad.id + '?download=1');
-    ok(d.code === 200 && /attachment; filename="lumreels-job-[\w-]+-log\.txt"/.test(d.headers['content-disposition'] || '') && /^text\/plain/.test(d.headers['content-type']), 'tải .txt có Content-Disposition');
+    ok(d.code === 200 && /attachment; filename="reelslab-job-[\w-]+-log\.txt"/.test(d.headers['content-disposition'] || '') && /^text\/plain/.test(d.headers['content-type']), 'tải .txt có Content-Disposition');
   } else console.log('(không có job lỗi để thử tải .txt)');
   const eds = JSON.parse((await get('/api/edits')).body);
   if (eds[0]) { const r = await get('/api/logs/edit/' + eds[0].id); ok(r.code === 200 && Array.isArray(JSON.parse(r.body).lines), 'nhật ký edit 200'); }

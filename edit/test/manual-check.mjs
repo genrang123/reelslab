@@ -40,7 +40,7 @@ const sorted = buildLines([{ start: 3, end: 4, text: 'sau' }, { start: 1, end: 2
 check(sorted[0].words[0].w === 'trước', 'dòng gửi lộn thứ tự được xếp lại theo giờ');
 
 // ---- áp lên EDL giả ----
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumedit-man-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-man-'));
 const music = path.join(tmp, 'm.wav'); fs.writeFileSync(music, 'x');
 const words = ['Giá', 'VGA', 'tăng', 'gấp', 'đôi.', 'Mua', 'ngay', 'đi.'].map((w, i) => ({ i, w, start: 1 + i * 0.5, end: 1.4 + i * 0.5 }));
 const edl = {

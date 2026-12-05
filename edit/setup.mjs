@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cài môi trường cho LumReels Edit (chạy được nhiều lần, chỉ làm phần còn thiếu):
+// Cài môi trường cho ReelsLab Edit (chạy được nhiều lần, chỉ làm phần còn thiếu):
 //   1. tìm Python 3.10–3.12 (KHÔNG cài gì vào Python hệ thống) → tạo edit/.venv
 //   2. pip install edit/askeditor/requirements.txt (+ brotli để đọc font woff2)
 //   3. có GPU NVIDIA (Windows/Linux) → thêm cuBLAS + cuDNN (wheel nvidia-*) để whisper chạy GPU; --cpu để bỏ qua
@@ -91,7 +91,7 @@ if (gpu) {
 {
   const fontsSrc = path.join(ROOT, 'engine', 'fonts');
   if (!fs.existsSync(path.join(fontsSrc, 'be-vietnam-pro-vietnamese-700-normal.woff2'))) {
-    fail('NEED_NPM', 'Thiếu engine/fonts (chưa chạy npm install ở thư mục gốc LumReels).');
+    fail('NEED_NPM', 'Thiếu engine/fonts (chưa chạy npm install ở thư mục gốc ReelsLab).');
   }
   const dest = path.join(PACK, 'fonts', 'BeVietnamPro');
   const r = sh(PY, ['-X', 'utf8', path.join(EDIT, 'py', 'fonts.py'), fontsSrc, dest], { env: pyEnv(), stdio: 'inherit' });

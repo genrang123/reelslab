@@ -1,10 +1,10 @@
-// Một cửa duy nhất để tìm mẫu dựng + cách dựng Edit: gốc (trong repo) + gói đã cài (~/.lumreels/packs).
+// Một cửa duy nhất để tìm mẫu dựng + cách dựng Edit: gốc (trong repo) + gói đã cài (~/.reelslab/packs, đọc tương thích ~/.lumreels/packs).
 // THIET-KE gói mẫu §2.3–2.6. Mã tham chiếu: mẫu gốc "009", cách dựng gốc "sach-gon", mục gói "tac-gia.ten-goi/slug".
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isRestrictedSource } from '../engine/sandbox.mjs';
+import { userHome, legacyUserHome, RESERVED_PACK_AUTHORS } from '../engine/brand.mjs';
 import { parseFrontmatter } from './lint.mjs';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -14,17 +14,27 @@ export const GUIDANCE_DIR = path.join(TEMPLATES_DIR, 'guidance');
 export const GUIDANCE_EN_DIR = path.join(TEMPLATES_DIR, 'guidance-en');
 export const STYLES_DIR = path.join(ROOT, 'edit-styles');
 
-/** Gốc dữ liệu người dùng (cùng chỗ với ~/.lumreels/voices). Đổi bằng LUMREELS_HOME. Đọc lại mỗi lần (test đổi env). */
-export function home() { return path.resolve(process.env.LUMREELS_HOME || path.join(os.homedir(), '.lumreels')); }
+/** Gốc dữ liệu người dùng (cùng chỗ với ~/.reelslab/voices). Đổi bằng REELSLAB_HOME (tương thích LUMREELS_HOME). Đọc lại mỗi lần (test đổi env). */
+export function home() { return userHome(); }
+export function legacyHome() { return legacyUserHome(); }
 export function packsDir() { return path.join(home(), 'packs'); }
+export function legacyPacksDir() { const h = legacyHome(); return h ? path.join(h, 'packs') : null; }
 export const HOME = home();
-/** Kho nháp "Tạo mẫu từ video" (THIET-KE §2.4, §4): ~/.lumreels/drafts/<draftId>/. Không bao giờ vào gói. */
+/** Kho nháp "Tạo mẫu từ video" (THIET-KE §2.4, §4): ~/.reelslab/drafts/<draftId>/. Không bao giờ vào gói. */
 export function draftsDir() { return path.join(home(), 'drafts'); }
+export function legacyDraftsDir() { const h = legacyHome(); return h ? path.join(h, 'drafts') : null; }
 export const DRAFT_ID_RE = /^d\d{12}-[0-9a-f]{4}$/;
 /** Guidance nháp đang viết/dựng thử của 1 nháp (mã tham chiếu "draft:<id>", chỉ dùng cho job dựng thử). */
 export function draftGuidanceFile(id) {
   if (typeof id !== 'string' || !DRAFT_ID_RE.test(id)) return null;
-  return path.join(draftsDir(), id, 'work', 'guidance.md');
+  const primary = path.join(draftsDir(), id, 'work', 'guidance.md');
+  if (fs.existsSync(primary)) return primary;
+  const lb = legacyDraftsDir();
+  if (lb) {
+    const legacy = path.join(lb, id, 'work', 'guidance.md');
+    if (fs.existsSync(legacy)) return legacy;
+  }
+  return primary;
 }
 
 // ---------- id / slug ----------
@@ -36,7 +46,7 @@ const PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
 export const PACK_ID_RE = new RegExp(`^(${PART})\\.(${PART})$`);
 export const SLUG_RE = /^[a-z][a-z0-9-]{1,31}$/;
 const WIN_DEVICES = new Set(['con', 'prn', 'aux', 'nul', 'clock$', ...Array.from({ length: 9 }, (_, i) => `com${i + 1}`), ...Array.from({ length: 9 }, (_, i) => `lpt${i + 1}`)]);
-export const RESERVED_AUTHORS = ['local', 'lumreels', 'lumtek'];
+export const RESERVED_AUTHORS = RESERVED_PACK_AUTHORS;
 export const KINDS = { template: 'templates', 'edit-style': 'styles' };
 
 export function validPackId(id) {
@@ -54,46 +64,91 @@ export function parsePackRef(ref) {
   const packId = ref.slice(0, i); const slug = ref.slice(i + 1);
   return validPackId(packId) && validSlug(slug) ? { packId, slug } : null;
 }
-/** Thư mục 1 gói, chặn thoát ra ngoài packs/. */
-export function packDir(packId) {
+function packDirIn(base, packId) {
   if (!validPackId(packId)) throw new Error(`id gói không hợp lệ: ${String(packId).slice(0, 60)}`);
-  const base = packsDir();
   const d = path.resolve(base, packId);
   if (path.dirname(d) !== path.resolve(base)) throw new Error('id gói không hợp lệ');
   return d;
+}
+/** Thư mục 1 gói (gốc mới), chặn thoát ra ngoài packs/. */
+export function packDir(packId) {
+  return packDirIn(packsDir(), packId);
+}
+/** Thư mục gói ở bản cũ (~/.lumreels/packs/<id>), hoặc null nếu không dùng fallback. */
+export function legacyPackDir(packId) {
+  const lb = legacyPacksDir();
+  return lb ? packDirIn(lb, packId) : null;
+}
+function readManifestAt(dir, packId) {
+  if (!dir) return null;
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
+    return m && m.id === packId ? m : null;
+  } catch { return null; }
+}
+const hasManifestItem = (man, kind, slug) => !!man?.items?.some((x) => x.kind === kind && x.slug === slug);
+
+/**
+ * Thư mục gói đang sở hữu 1 mục:
+ * - Gói thường: theo đúng bản gói đang hiệu lực (bản mới ở ~/.reelslab thắng hoàn toàn, không mượn file/ảnh từ bản cũ).
+ * - local.mine: chỉ rơi về thư mục cũ khi chính mục (kind, slug) đó thuộc bản cũ (không có trong bản mới).
+ */
+export function itemPackDir(packId, kind, slug) {
+  const pd = packDir(packId);
+  const ld = legacyPackDir(packId);
+  if (!ld) return pd;
+  const primary = readManifestAt(pd, packId);
+  if (packId === 'local.mine') {
+    if (hasManifestItem(primary, kind, slug)) return pd;
+    return hasManifestItem(readManifestAt(ld, packId), kind, slug) ? ld : pd;
+  }
+  if (primary) return pd;
+  return readManifestAt(ld, packId) ? ld : pd;
 }
 /** Đường dẫn file của 1 mục trong gói, tự ghép từ id/slug đã kiểm (L8). */
 export function itemFile(packId, kind, slug) {
   if (!KINDS[kind]) throw new Error(`loại mục lạ: ${kind}`);
   if (!validSlug(slug)) throw new Error(`slug không hợp lệ: ${String(slug).slice(0, 40)}`);
-  const d = packDir(packId);
+  const d = itemPackDir(packId, kind, slug);
   const f = path.resolve(d, KINDS[kind], `${slug}.md`);
   if (!f.startsWith(d + path.sep)) throw new Error('đường dẫn mục ra ngoài thư mục gói');
   return f;
 }
 export function thumbFile(packId, kind, slug) {
-  const d = packDir(packId);
   if (!validSlug(slug) || !KINDS[kind]) return null;
+  const d = itemPackDir(packId, kind, slug);
   const f = path.resolve(d, 'thumbs', `${kind}-${slug}.webp`);
   return f.startsWith(d + path.sep) && fs.existsSync(f) ? f : null;
 }
 
 // ---------- gói đã cài ----------
-export function listPacks() {
-  const base = packsDir();
-  if (!fs.existsSync(base)) return [];
-  const out = [];
-  for (const id of fs.readdirSync(base)) {
-    if (!validPackId(id)) continue; // .tmp-*, rác
-    try {
-      const m = JSON.parse(fs.readFileSync(path.join(base, id, 'pack.json'), 'utf8'));
-      if (m.id === id) out.push(m);
-    } catch { /* gói hỏng: bỏ qua */ }
-  }
-  return out.sort((a, b) => a.id.localeCompare(b.id));
+/** Chỉ đọc manifest ở thư mục mới (~/.reelslab/packs/<id>/pack.json). */
+export function readPrimaryPackManifest(packId) {
+  return readManifestAt(packDir(packId), packId);
 }
 export function readPackManifest(packId) {
-  try { return JSON.parse(fs.readFileSync(path.join(packDir(packId), 'pack.json'), 'utf8')); } catch { return null; }
+  const primary = readManifestAt(packDir(packId), packId);
+  const ld = legacyPackDir(packId);
+  const legacy = ld ? readManifestAt(ld, packId) : null;
+  if (packId === 'local.mine' && primary && legacy) {
+    const seen = new Set((primary.items || []).map((x) => `${x.kind}/${x.slug}`));
+    const extra = (legacy.items || []).filter((x) => !seen.has(`${x.kind}/${x.slug}`));
+    return extra.length ? { ...primary, items: [...(primary.items || []), ...extra] } : primary;
+  }
+  return primary || legacy;
+}
+export function listPacks() {
+  const ids = new Set();
+  for (const base of [packsDir(), legacyPacksDir()].filter(Boolean)) {
+    if (!fs.existsSync(base)) continue;
+    for (const id of fs.readdirSync(base)) if (validPackId(id)) ids.add(id);
+  }
+  const out = [];
+  for (const id of ids) {
+    const m = readPackManifest(id);
+    if (m) out.push(m);
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 const sourceOf = (packId) => (packId.startsWith('local.') ? 'local' : 'pack');
 

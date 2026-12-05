@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { brandEnv } from '../engine/brand.mjs';
 
 export const LOG_TAIL = 300;          // số dòng cuối của log job trả ra
 const RING_MAX = 1000;                // số dòng log server giữ trong RAM
@@ -112,12 +113,12 @@ let ringFile = null;
 let installed = false;
 /**
  * Bắt console.log/info/warn/error vào ring buffer (giữ RING_MAX dòng). Có sẵn file logs/server.log (hoặc
- * LUMREELS_LOG_FILE) thì ghi thêm vào đó — không tự tạo file. Gọi 1 lần lúc server khởi động.
+ * REELSLAB_LOG_FILE / LUMREELS_LOG_FILE) thì ghi thêm vào đó — không tự tạo file. Gọi 1 lần lúc server khởi động.
  */
 export function installLogCapture(root) {
   if (installed) return;
   installed = true;
-  const f = process.env.LUMREELS_LOG_FILE || path.join(root, 'logs', 'server.log');
+  const f = brandEnv('LOG_FILE') || path.join(root, 'logs', 'server.log');
   try { if (fs.statSync(f).isFile()) ringFile = f; } catch { /* không có file: chỉ RAM */ }
   for (const level of ['log', 'info', 'warn', 'error']) {
     const orig = console[level].bind(console);
@@ -191,8 +192,8 @@ export function jobLog(kind, id, { jobsDir, editsDir, readJob, readEdit }) {
 /** Văn bản .txt để tải về / chép (đầu: trạng thái, bước, lỗi; rồi log thô). */
 export function logText(v) {
   const head = v.kind === 'server'
-    ? [`LumReels — nhật ký server (${v.at})`, `nguồn: ${v.source}, ${v.lines.length} dòng`]
-    : [`LumReels — nhật ký ${v.kind === 'edit' ? 'edit' : 'job'} ${v.id}${v.title ? ` (${v.title})` : ''}`, `trạng thái: ${v.status}${v.step ? ` · bước hỏng: ${v.step}` : ''}`,
+    ? [`ReelsLab — nhật ký server (${v.at})`, `nguồn: ${v.source}, ${v.lines.length} dòng`]
+    : [`ReelsLab — nhật ký ${v.kind === 'edit' ? 'edit' : 'job'} ${v.id}${v.title ? ` (${v.title})` : ''}`, `trạng thái: ${v.status}${v.step ? ` · bước hỏng: ${v.step}` : ''}`,
       ...(v.error ? [`lỗi: ${v.error}`] : []), ...(v.why ? [`mã lỗi: ${v.why}`] : []), `xuất lúc: ${v.at}`];
   return `${head.join('\n')}\n${'-'.repeat(60)}\n${v.lines.join('\n')}\n`;
 }
@@ -213,7 +214,7 @@ export function handleLogRoute(req, res, p, url, ctx) {
     if (!v) { ctx.send(res, 404, { error: 'không thấy job' }); return true; }
   }
   if (url.searchParams.get('download') === '1') {
-    const name = v.kind === 'server' ? 'lumreels-server-log.txt' : `lumreels-${v.kind}-${v.id}-log.txt`;
+    const name = v.kind === 'server' ? 'reelslab-server-log.txt' : `reelslab-${v.kind}-${v.id}-log.txt`;
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
     res.end(req.method === 'HEAD' ? undefined : logText(v));
     return true;

@@ -218,7 +218,7 @@ export function createJobs(input) {
 /** Kích thước khung của job (job cũ không có aspect → 9:16). */
 export function jobDims(job) { return dimsOf(job?.aspect || '9:16'); }
 
-/** Job có chạy khoá không (L1–L4): mẫu không phải gốc luôn khoá; mẫu gốc theo cờ LUMREELS_RESTRICT (tính lúc chạy). */
+/** Job có chạy khoá không (L1–L4): mẫu không phải gốc luôn khoá; mẫu gốc theo cờ REELSLAB_RESTRICT (tính lúc chạy). */
 export function jobRestricted(job) {
   return isRestrictedSource(job?.templateSource || 'builtin');
 }

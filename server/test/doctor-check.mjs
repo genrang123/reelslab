@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Kiểm "Kiểm tra máy" (server/doctor.mjs) + nhập khoá trong app (generator/user-key.mjs), không gọi Anthropic thật:
 //   - máy chủ Anthropic giả (ANTHROPIC_BASE_URL): khoá GOOD → 200, khoá khác → 401
-//   - bật 1 server LumReels riêng (cổng 4473, LUMREELS_HOME tạm, không có .env key, không thấy Claude Code)
+//   - bật 1 server ReelsLab riêng (cổng 4473, REELSLAB_HOME tạm, không có .env key, không thấy Claude Code)
 //   - GET /api/doctor đúng dạng; khoá giả → báo không hợp lệ; khoá đúng → AI dựng cảnh đạt; xoá khoá
 //   - không response/log nào chứa khoá; chỉ lộ 4 ký tự cuối; file khoá chỉ người dùng đọc được (Windows: icacls)
 //   - runApi gặp 401 → authError + câu dễ hiểu
@@ -39,12 +39,12 @@ const MOCK = `http://127.0.0.1:${mock.address().port}`;
 // .env của repo: không đọc nội dung, chỉ so mtime + cỡ trước/sau
 const envStamp = () => { try { const st = fs.statSync(path.join(ROOT, '.env')); return `${st.mtimeMs}:${st.size}`; } catch { return 'none'; } };
 const ENV_BEFORE = envStamp();
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-doctor-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-doctor-'));
 const fakeHome = path.join(tmp, 'home'); fs.mkdirSync(fakeHome);
-const lrHome = path.join(tmp, 'lumreels');
+const rlHome = path.join(tmp, 'reelslab');
 
 // ---- 1. runApi gặp 401 (trong tiến trình này, không đụng .env: đặt khoá trước khi nạp config) ----
-process.env.LUMREELS_HOME = lrHome;
+process.env.REELSLAB_HOME = rlHome;
 process.env.ANTHROPIC_API_KEY = FAKE;
 process.env.ANTHROPIC_BASE_URL = MOCK;
 const { runApi, authMessage } = await import('../../generator/api.mjs');
@@ -72,7 +72,7 @@ ok(typeof dv.videosCount === 'number', 'có videosCount (thẻ Video đầu tiê
 delete process.env.CLAUDE_BIN;
 
 // ---- 2. server riêng ----
-const env = { ...process.env, PORT: String(PORT), LUMREELS_SKIP_UPDATE: '1', LUMREELS_HOME: lrHome, ANTHROPIC_API_KEY: '', ANTHROPIC_BASE_URL: MOCK,
+const env = { ...process.env, PORT: String(PORT), REELSLAB_SKIP_UPDATE: '1', REELSLAB_HOME: rlHome, ANTHROPIC_API_KEY: '', ANTHROPIC_BASE_URL: MOCK,
   USERPROFILE: fakeHome, HOME: fakeHome, CLAUDE_BIN: path.join(tmp, 'khong-co-claude.exe') };
 const srv = spawn(process.execPath, ['server/server.mjs'], { cwd: ROOT, env, windowsHide: true });
 let srvLog = '';
@@ -118,7 +118,7 @@ try {
 
   // chặn ghi từ trang lạ, khoá sai dạng
   const bad = await req('POST', '/api/doctor/key', { key: FAKE }, { Origin: 'https://evil.example' });
-  ok(bad.status === 403 && !fs.existsSync(path.join(lrHome, 'credentials.json')), 'Origin lạ → 403, không lưu khoá', bad.status);
+  ok(bad.status === 403 && !fs.existsSync(path.join(rlHome, 'credentials.json')), 'Origin lạ → 403, không lưu khoá', bad.status);
   await sleep(1600);
   const shape = await req('POST', '/api/doctor/key', { key: 'abc def' });
   ok(shape.status === 400 && shape.json?.code === 'shape', 'khoá sai dạng → 400, code=shape (client tự dịch)', shape.status);
@@ -135,8 +135,8 @@ try {
   ok(s1.status === 200 && s1.json?.check?.valid === false && s1.json.check.code === 'invalid' && s1.json.check.status === 401, 'khoá giả → báo không hợp lệ (401)', s1.text.slice(0, 200));
   ok(s1.json?.key?.source === 'app' && s1.json.key.hint === '…' + FAKE.slice(-4), 'nguồn khoá = app, hint 4 ký tự cuối');
   ok(!leaks(s1.text), 'response lưu khoá không chứa khoá');
-  const credFile = path.join(lrHome, 'credentials.json');
-  ok(fs.existsSync(credFile) && JSON.parse(fs.readFileSync(credFile, 'utf8')).anthropicApiKey === FAKE, 'khoá lưu ở LUMREELS_HOME/credentials.json');
+  const credFile = path.join(rlHome, 'credentials.json');
+  ok(fs.existsSync(credFile) && JSON.parse(fs.readFileSync(credFile, 'utf8')).anthropicApiKey === FAKE, 'khoá lưu ở REELSLAB_HOME/credentials.json');
   ok(envStamp() === ENV_BEFORE, 'không đụng .env của repo (chỉ so thời điểm sửa + cỡ file, không đọc nội dung)');
   if (process.platform === 'win32') {
     const acl = spawnSync('icacls', [credFile], { encoding: 'utf8' }).stdout;

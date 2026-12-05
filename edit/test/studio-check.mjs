@@ -26,7 +26,7 @@ check(throws(() => parseManual({ graphics: { set: [{ id: 'g1', data: { title: 'x
 check(throws(() => parseManual({ graphics: { set: [{ id: 'g1', data: { rows: [{ k: 12, label: 'a' }] } }] } }), 400), 'đồ hoạ: dòng số 12 → 400');
 
 // ---- EDL giả: 2 đoạn giữ, 2 zoom, 2 đồ hoạ ----
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumedit-studio-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-studio-'));
 const words = Array.from({ length: 24 }, (_, i) => ({ i, w: `chữ${i}`, start: 1 + i * 0.5, end: 1.4 + i * 0.5 })).filter((w) => w.end <= 7 || w.start >= 8);
 const edl = {
   version: 1, id: 't', createdAt: new Date().toISOString(), style: 'sach-gon',

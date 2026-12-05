@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { parseMultipart, originOk, sendAndClose } from '../edit/http.mjs';
-import { VOICES_DIR, CLONE_ID_RE, NAME_MAX, readClone, listClones, cloneView, cloneDir, renameClone, setRefText, deleteClone, markStaleClones, cleanName } from '../engine/audio/voice-store.mjs';
+import { voicesDir, CLONE_ID_RE, NAME_MAX, readClone, listClones, cloneView, cloneDir, renameClone, setRefText, deleteClone, markStaleClones, cleanName } from '../engine/audio/voice-store.mjs';
 import { prepareClone, finishClone, activeClones, cloneSupport, CLONE_LIMITS, CLONE_EXT } from '../engine/audio/voice-clone.mjs';
 
 const httpErr = (code, msg) => Object.assign(new Error(msg), { code });
@@ -76,7 +76,7 @@ async function createFromUpload(req, res, send) {
   if (!cloneSupport().vieneu) { sendAndClose(res, req, send, 503, { error: 'Máy chưa có VieNeu-TTS (pip install vieneu) nên chưa nhân bản giọng được' }); return; }
   if (uploading) { sendAndClose(res, req, send, 429, { error: 'Đang nhận 1 giọng khác, chờ xong rồi gửi tiếp' }); return; }
   uploading = true;
-  const tmp = path.join(VOICES_DIR, '_upload-' + crypto.randomBytes(4).toString('hex'));
+  const tmp = path.join(voicesDir(), '_upload-' + crypto.randomBytes(4).toString('hex'));
   try {
     fs.mkdirSync(tmp, { recursive: true });
     const { fields, files } = await parseMultipart(req, {

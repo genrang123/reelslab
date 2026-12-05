@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { run } from '../lib.mjs';
 import { readWav, writeWav, normalizeRms, SR } from './dsp.mjs';
 import { isCloneVoice, cloneRef } from './voice-store.mjs';
+import { brandEnv, mirrorEnvForChild } from '../brand.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_VOICE = 'Hải Đăng';
 export const DEFAULT_VOICE_EN = 'af_heart';
-const PY = process.env.LUMREELS_PYTHON || 'python';
+const pyBin = () => brandEnv('PYTHON') || 'python';
 
 /** Giọng Kokoro: a/b = Mỹ/Anh, f/m = nữ/nam (af_heart, bm_george…). */
 export const isKokoroVoice = (v) => /^[ab][fm]_[a-z]+$/.test(String(v));
@@ -32,8 +33,9 @@ export function detectLang(text) {
 
 // Cách đọc cho TTS; chữ trên màn hình giữ nguyên. "Lum phin" là cách duy nhất whisper nghe ra đúng "Lumfin" (đã thử 7 cách).
 const SAY = [
-  // founder chốt 28/11: LumReels = "Lum Riu", Lumtek = "Lum Tếch", linh vật LUM = "Lum"
+  // cách đọc thương hiệu cho TTS tiếng Việt (giữ cả bản cũ LumReels cho nội dung/job cũ)
   [/\breels\.lumtek\.net\b/gi, 'riu chấm Lum Tếch chấm nét'],
+  [/\breelslab\b/gi, 'Riu Láp'],
   [/\blumreels\b/gi, 'Lum Riu'],
   [/\blumtek\b/gi, 'Lum Tếch'],
   [/\blumfin\.net\b/gi, 'Lum phin chấm nét'],
@@ -173,7 +175,7 @@ async function synthVoiceNow(lines, workDir, { engine = 'vieneu', voice = DEFAUL
     const jf = path.join(workDir, 'tts-jobs.json');
     fs.writeFileSync(jf, JSON.stringify(raw, null, 1));
     log(`giọng: ${label} "${clone ? clone.name + ' (nhân bản ' + voice + ')' : voice}" đọc ${todo.length} câu (nạp mô hình lần đầu hơi lâu)…`);
-    const r = await run(PY, [path.join(HERE, script), jf], { env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    const r = await run(pyBin(), [path.join(HERE, script), jf], { env: mirrorEnvForChild({ ...process.env, PYTHONIOENCODING: 'utf-8' }) });
     let miss = 0;
     for (let i = 0; i < todo.length; i++) {
       if (fs.existsSync(raw[i].out)) { await toWav48(raw[i].out, todo[i].file); fs.rmSync(raw[i].out, { force: true }); } else miss++;
@@ -188,7 +190,7 @@ async function synthVoiceNow(lines, workDir, { engine = 'vieneu', voice = DEFAUL
     if (!fallback) throw new Error(`Không tạo được giọng đọc ${engine} cho "${it.spoken}"`);
     const ev = edgeVoiceFor(voice), mp3 = it.file.replace(/\.wav$/, '.mp3');
     log(`giọng: edge-tts ${ev}: "${it.spoken}"`);
-    const r = await run(PY, ['-m', 'edge_tts', '--voice', ev, '--text', it.spoken, '--write-media', mp3], { env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    const r = await run(pyBin(), ['-m', 'edge_tts', '--voice', ev, '--text', it.spoken, '--write-media', mp3], { env: mirrorEnvForChild({ ...process.env, PYTHONIOENCODING: 'utf-8' }) });
     if (r.code !== 0 || !fs.existsSync(mp3)) throw new Error(`Không tạo được giọng đọc (${LOCAL ? LOCAL[0] + ' và ' : ''}edge-tts đều lỗi): ` + r.out.slice(-300));
     await toWav48(mp3, it.file); fs.rmSync(mp3, { force: true });
   }

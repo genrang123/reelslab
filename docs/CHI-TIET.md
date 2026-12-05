@@ -1,4 +1,4 @@
-# LumReels — tài liệu chi tiết
+# ReelsLab — tài liệu chi tiết
 
 [← Về README](../README.md)
 
@@ -20,10 +20,10 @@ npm start            # UI + API ở http://127.0.0.1:4400 (chỉ bind 127.0.0.1)
 | `PORT`, `VIDEOAI_MODE` | cổng; chế độ mặc định của web (`auto`) |
 | `CLAUDE_BIN` | đường dẫn `claude` nếu không có trong PATH |
 | `REWRITE_MODEL` / `REWRITE_ENGINE` | model cho nút "Viết lại kịch bản" ở chế độ api (mặc định `claude-haiku-5-5`) / ép engine `api` hoặc `claude` (mặc định `auto`) |
-| `LUMREELS_HF_SLOTS` | số HyperFrames chạy song song trên máy (mặc định 3) |
+| `REELSLAB_HF_SLOTS` | số HyperFrames chạy song song trên máy (mặc định 3) |
 | `VIDEOAI_FONTCHECK=0` | tắt kiểm font lúc preview/render |
 | Model theo job | ô "Model viết cảnh" trên UI, `model` trong `POST /api/jobs` / MCP `create_video`, CLI `--model`: `auto` (mặc định: Opus cho mẫu 3D/shader, Sonnet cho mẫu 2D), `opus`, `sonnet`, `haiku`. Áp cho chế độ `claude` và `api` (api dùng thay `GEN_MODEL`). Đo mẫu 010 (2D): Opus 1,25 USD → Sonnet 0,67 USD quy giá API |
-| `LUMREELS_FULL_PROMPT=1` | nạp nguyên AUTHORING + guidance và cho 2 vòng sửa như bản cũ (mặc định: đề đã gọt theo kỹ thuật/font của mẫu, 1 vòng sửa, gom thao tác vào ít lượt; đo trên 3 mẫu: rẻ hơn ~20%) |
+| `REELSLAB_FULL_PROMPT=1` | nạp nguyên AUTHORING + guidance và cho 2 vòng sửa như bản cũ (mặc định: đề đã gọt theo kỹ thuật/font của mẫu, 1 vòng sửa, gom thao tác vào ít lượt; đo trên 3 mẫu: rẻ hơn ~20%) |
 
 Hướng dẫn nối agent (có hình): [docs/HUONG-DAN-KET-NOI-AGENT.md](HUONG-DAN-KET-NOI-AGENT.md).
 
@@ -56,7 +56,7 @@ Cả lô được kiểm **trước** khi tạo (`validateBatch` trong `generato
 - MCP: `create_video` nhận `templateIds` (mảng, tối đa 12) thay cho `templateId`, trả `{count, jobs:[{jobId, templateId, status, promptFile?}]}` (chế độ agent: đọc `promptFile` của từng job).
 
 ## Edit video (dựng lại video tự quay)
-Người dùng đưa video tự quay (nói trước máy), chọn **thẻ kiểu edit**; LumReels tự cắt chỗ ngập ngừng/nói lại, thêm phụ đề tiếng Việt, zoom, reframe 9:16, nhạc tự hạ khi nói, tiếng động, chỉnh −14 LUFS. Có tab **Edit video của bạn** trên giao diện, CLI, REST và MCP; sửa bằng lời rồi render lại mà không phân tích lại.
+Người dùng đưa video tự quay (nói trước máy), chọn **thẻ kiểu edit**; ReelsLab tự cắt chỗ ngập ngừng/nói lại, thêm phụ đề tiếng Việt, zoom, reframe 9:16, nhạc tự hạ khi nói, tiếng động, chỉnh −14 LUFS. Có tab **Edit video của bạn** trên giao diện, CLI, REST và MCP; sửa bằng lời rồi render lại mà không phân tích lại.
 
 - Cài (một lần, chạy lại được): `node edit/setup.mjs [--cpu]` → venv riêng `edit/.venv` (không đụng Python hệ thống; cần Python 3.10–3.12 + ffmpeg), gói Python (~670 MB), cuBLAS + cuDNN nếu có GPU NVIDIA (~2 GB), model mặt/người MediaPipe (21 MB, kiểm SHA-256), font Be Vietnam Pro TTF (ghép từ `engine/fonts`), whisper **large-v3** (~3 GB, vào `~/.cache/huggingface`). Dòng cuối: `READY` / `NEED_PYTHON` / `NEED_FFMPEG` / `NEED_NETWORK` / `NEED_NPM`.
 - Chạy: `node cli.mjs edit <video> --style sach-gon|phu-de-nay-mau|thong-tin-do-hoa [--music nhac.mp3] [--content "dặn thêm"] [--target 45] [--draft] [--llm off] [--json]` → `edits/<id>/`.
@@ -88,7 +88,7 @@ video ─ edit/ingest.mjs   : ffprobe đủ (xoay, VFR, HDR, start_time) + SHA-2
                             preview-final.jpg (lưới 16 khung bản ra) → result.json
 ```
 - **EDL** (`edit/edl.schema.json`, nguồn sự thật là zod trong `edit/edl.mjs`; `node edit/edl.mjs <edl.json>` để kiểm): `version`, `source` (sha256, xoay, VFR, HDR…), `proxy`, `output`, `keep[]` (đoạn giữ, giây nguồn), `removed[]` (lý do + chữ bị bỏ), `reframe`, `zooms[]`, `captions{style, renderer, maxWords, position, words[], highlights[]}`, `sfx[]`, `music`, `audio{crossfadeMs: 20, keepSourceAudio}`. Mọi mốc là **giây của nguồn**.
-- Mã AskEditor (MIT) chép vào `edit/askeditor/` (chỉ lõi + clean-cut/captions/qc-check); chỗ sửa ghi trong `edit/askeditor/VENDORED.md`. Python luôn chạy với `-X utf8` (Windows cp1252 làm vỡ chữ Việt). Biến: `LUMEDIT_WHISPER` (mặc định `large-v3`), `FX_DEVICE` (`auto|cuda|cpu`; thiết bị whisper thật ghi trong log bước phân tích và `checks.whisperDevice`), `LUMREELS_ENCODER` (`auto|gpu|cpu`, mặc định `auto`: có NVENC thì proxy, nền và bước ghép mã hoá `h264_nvenc`, lỗi thì tự quay về libx264; `edit/encoder.mjs`), `LUMREELS_CAPTION_LAYER` (`png|webm|webm-fast|mov`, mặc định `png`: chuỗi PNG RGBA, nhanh hơn WebM VP9 ~30%), `EDIT_MODEL` (model Claude, mặc định Sonnet), `LUMEDIT_PYTHON` (Python dùng để tạo venv).
+- Mã AskEditor (MIT) chép vào `edit/askeditor/` (chỉ lõi + clean-cut/captions/qc-check); chỗ sửa ghi trong `edit/askeditor/VENDORED.md`. Python luôn chạy với `-X utf8` (Windows cp1252 làm vỡ chữ Việt). Biến: `LUMEDIT_WHISPER` (mặc định `large-v3`), `FX_DEVICE` (`auto|cuda|cpu`; thiết bị whisper thật ghi trong log bước phân tích và `checks.whisperDevice`), `REELSLAB_ENCODER` (`auto|gpu|cpu`, mặc định `auto`: có NVENC thì proxy, nền và bước ghép mã hoá `h264_nvenc`, lỗi thì tự quay về libx264; `edit/encoder.mjs`), `REELSLAB_CAPTION_LAYER` (`png|webm|webm-fast|mov`, mặc định `png`: chuỗi PNG RGBA, nhanh hơn WebM VP9 ~30%), `EDIT_MODEL` (model Claude, mặc định Sonnet), `LUMEDIT_PYTHON` (Python dùng để tạo venv).
 - Clip thử tổng hợp (khi chưa có clip người thật): `node edit/test/make-synth.mjs edits/_synth/synth.mp4 [--wide]` (nối hình + giọng sạch của vài job, chèn 1 khoảng lặng 1,6 s và 1 câu nói dở rồi nói lại; ghi kèm `.truth.json`).
 - **Giao diện**: tab "Edit video của bạn" cạnh "Dựng từ mẫu": kéo thả video (≤ 2 GB), chọn kiểu, nhạc (tổng hợp có sẵn hoặc tải file), ô "tên riêng" (AI dùng để sửa chữ máy nghe sai, ngoài các tên này chỉ sửa chữ vô nghĩa rõ ràng), ô dặn thêm, bản nháp; thanh tiến độ theo 9 bước, video ra, **danh sách chữ AI đã sửa** để người xem lại, ô sửa bằng lời + nút Render lại, các lần sửa, nhật ký. Chưa cài `edit/setup.mjs` thì tab hiện lệnh cài.
 - **REST** (`edit/http.mjs`, cùng chống DNS rebinding qua Host như các route khác, thêm chặn `Origin` lạ cho lệnh ghi):
@@ -144,7 +144,7 @@ cli.mjs
 ## Thư viện mẫu
 `templates/catalog.json` liệt kê hơn 100 mẫu phong cách (id, tên, nhóm faceless/ads/multi-style, thể loại, kỹ thuật, độ khó, có lời đọc hay không). Mỗi mẫu có 1 file `templates/guidance/<id>.md` mô tả **phong cách bằng chữ**: bảng màu, font, chất liệu, bố cục theo % khung, dòng thời gian theo giây, cách dựng bằng code, âm thanh, câu Tự kiểm. AI dựng cảnh chỉ đọc chữ này, không cần xem video nào.
 
-Repo **không kèm video tham chiếu**. Ví dụ trong guidance (tên quán, khẩu hiệu, giá…) là ví dụ trung tính chỉ để hiểu định dạng ô nội dung; mọi chữ trên video lấy từ nội dung của mày. Ảnh trong lưới mẫu của UI lấy theo thứ tự: poster video demo (`site/dist/media/<id>.webp`, có sau khi chạy `node site/build.mjs`) → `templates/thumbs/<id>.webp` (khung keyframe do chính LumReels dựng, có sẵn trong repo nên máy vừa clone vẫn thấy ảnh) → khung video tham chiếu riêng trên máy → poster SVG tự sinh. Video xem thử chỉ có khi máy có demo hoặc video tham chiếu riêng.
+Repo **không kèm video tham chiếu**. Ví dụ trong guidance (tên quán, khẩu hiệu, giá…) là ví dụ trung tính chỉ để hiểu định dạng ô nội dung; mọi chữ trên video lấy từ nội dung của mày. Ảnh trong lưới mẫu của UI lấy theo thứ tự: poster video demo (`site/dist/media/<id>.webp`, có sau khi chạy `node site/build.mjs`) → `templates/thumbs/<id>.webp` (khung keyframe do chính ReelsLab dựng, có sẵn trong repo nên máy vừa clone vẫn thấy ảnh) → khung video tham chiếu riêng trên máy → poster SVG tự sinh. Video xem thử chỉ có khi máy có demo hoặc video tham chiếu riêng.
 
 ## Thêm mẫu mới
 1. Chọn video tham chiếu của chính mày: tự quay, tự dựng, hoặc video mày có quyền dùng. Ghi vào `templates/private/refs.json` (thư mục riêng, không commit): `[{"id": "106", "file": "D:/quay/mau.mp4"}]` (hoặc `"url"`).
@@ -163,7 +163,7 @@ pip install vieneu      # giọng Việt chạy trên máy (mặc định, ~1 GB
 pip install kokoro soundfile   # giọng Anh chạy trên máy (Kokoro-82M, Apache-2.0, ~330 MB tải lần đầu; CPU đọc 1 câu vài giây)
 pip install edge-tts    # dự phòng khi chưa có VieNeu/Kokoro hoặc chúng lỗi (cần mạng)
 ```
-Thiếu VieNeu thì UI ghi "Cài giọng đọc: pip install vieneu", thiếu Kokoro thì ghi "Cài giọng Anh: pip install kokoro soundfile", và tự dùng edge-tts cùng ngôn ngữ, cùng giới. Kokoro không cần cài espeak-ng riêng (gói `espeakng-loader` kèm sẵn); lần chạy đầu tự tải mô hình từ Hugging Face và gói `en_core_web_sm`. Máy có torch cũ (< 2.6) thì giữ `transformers<4.48` (`pip install "transformers>=4.40,<4.48"`), vì transformers 5 tắt torch cũ và Kokoro không chạy. `LUMREELS_PYTHON` = đường dẫn python nếu không phải `python`.
+Thiếu VieNeu thì UI ghi "Cài giọng đọc: pip install vieneu", thiếu Kokoro thì ghi "Cài giọng Anh: pip install kokoro soundfile", và tự dùng edge-tts cùng ngôn ngữ, cùng giới. Kokoro không cần cài espeak-ng riêng (gói `espeakng-loader` kèm sẵn); lần chạy đầu tự tải mô hình từ Hugging Face và gói `en_core_web_sm`. Máy có torch cũ (< 2.6) thì giữ `transformers<4.48` (`pip install "transformers>=4.40,<4.48"`), vì transformers 5 tắt torch cũ và Kokoro không chạy. `REELSLAB_PYTHON` = đường dẫn python nếu không phải `python`.
 
 Chọn âm thanh khi tạo job: `{ audio: { music: <style>|"auto"|"none", voice: <tên giọng>|"auto"|"none", sfx: true|false } }` (REST `POST /api/jobs`, MCP `create_video`, CLI `make --music chill --voice "Trúc Ly" --no-sfx`). `auto` = AI chọn theo §9 guidance.
 Đổi tiếng video đã dựng (không dựng lại hình): UI "Âm thanh · đổi nhạc, giọng đọc" trong mỗi video, REST `POST /api/jobs/:id/audio {music, voice, sfx}`, MCP `set_audio`, CLI `node cli.mjs audio <jobId> --music epic --voice "Thiện Minh"`. `out.mp4` luôn là bản mới nhất, bản cũ ở `versions/out-<n>.mp4` (+ `audio-<n>.json`), hình không tiếng ở `out.silent.mp4`. Chọn giọng mà chưa có lời → AI viết lời ngắn (api → claude, như "Viết lại kịch bản").
@@ -171,4 +171,4 @@ Chọn âm thanh khi tạo job: `{ audio: { music: <style>|"auto"|"none", voice:
 Mỗi giọng trong `GET /api/audio/options` có `lang: "vi"|"en"`; UI nhóm theo Tiếng Việt / English. `voice: "auto"` đoán ngôn ngữ từ nội dung (có chữ có dấu tiếng Việt → vi, không thì en); en thì AI viết lời đọc tiếng Anh, giọng mặc định `af_heart`. Chọn giọng khác ngôn ngữ với lời đang có (vd lời Việt, chọn `am_michael`) → bỏ lời cũ, AI viết lại đúng ngôn ngữ giọng. Lời tiếng Anh: engine tự đọc số kiểu Anh (`12%` → twelve percent, `$4.99` → four dollars and ninety-nine cents, `$1.5M` → one point five million dollars, `2024` → twenty twenty-four, `1st`, `the 1990s`).
 Lựa chọn + nghe thử: `GET /api/audio/options`, `GET /api/audio/preview?style=chill`, `GET /api/audio/preview?voice=Hải Đăng&text=...`, `?voice=af_heart` (câu mẫu tiếng Anh) (cache trong `engine/audio/samples/`). Nghe toàn bộ tiếng động: `engine/audio/samples/sfx-all.wav` (sinh lại: `node engine/audio/samples.mjs`).
 ## Engine
-HyperFrames (npm `hyperframes`, Apache-2.0) chạy bằng CLI cục bộ, tắt telemetry/kiểm cập nhật. Khoá render toàn máy của HyperFrames được tắt và thay bằng hàng chờ riêng (`LUMREELS_HF_SLOTS`). Runtime `scene.js` đăng ký `window.__timelines.main` cho HyperFrames và xuất `window.__scene.seek(t)` để có thể đổi bộ chụp nếu cần.
+HyperFrames (npm `hyperframes`, Apache-2.0) chạy bằng CLI cục bộ, tắt telemetry/kiểm cập nhật. Khoá render toàn máy của HyperFrames được tắt và thay bằng hàng chờ riêng (`REELSLAB_HF_SLOTS`). Runtime `scene.js` đăng ký `window.__timelines.main` cho HyperFrames và xuất `window.__scene.seek(t)` để có thể đổi bộ chụp nếu cần.

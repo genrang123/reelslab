@@ -1,4 +1,4 @@
-// EDL của LumReels Edit (bản 1): một file JSON mô tả trọn bản dựng từ 1 video nguồn.
+// EDL của ReelsLab Edit (bản 1): một file JSON mô tả trọn bản dựng từ 1 video nguồn.
 // - Mọi mốc thời gian là GIÂY CỦA NGUỒN (timestamp thật, trừ start_time), không phải giây của bản ra.
 //   Video điện thoại (VFR, xoay, HEVC, HDR) được chuẩn hoá trước thành proxy CFR 30 fps cùng trục thời gian
 //   (proxy t = nguồn PTS − start_time), nên mốc trong EDL đọc thẳng được trên proxy.
@@ -254,7 +254,7 @@ function validateIn(input, { sfxNames, checkFiles = true } = {}) {
 export function writeJsonSchema(file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'edl.schema.json')) {
   const schema = z.toJSONSchema(EdlSchema, { target: 'draft-2020-12', io: 'input' });
   schema.$id = 'https://reels.lumtek.net/schema/edl-v1.json';
-  schema.title = 'LumReels Edit EDL v1';
+  schema.title = 'ReelsLab Edit EDL v1';
   schema.description = 'Bản dựng từ 1 video nguồn. Mọi mốc thời gian là giây của nguồn (đã trừ start_time).';
   fs.writeFileSync(file, JSON.stringify(schema, null, 2) + '\n');
   return file;

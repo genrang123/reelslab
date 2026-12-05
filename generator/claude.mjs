@@ -1,12 +1,13 @@
 // Chế độ "claude": chạy Claude Code headless (claude -p) trong thư mục job với quyền hẹp.
 // KHÔNG dùng cờ bỏ qua quyền. Chạy khoá (mặc định, xem engine/sandbox.mjs restrictMode): Read/Write/Edit chỉ trong
-// thư mục job (./**) và đúng 1 lệnh preview; env không mang khoá/token; LUMREELS_JAIL = thư mục job cho preview.mjs.
-// LUMREELS_RESTRICT=off (hoặc community với mẫu gốc): bộ tool cũ (Read/Write/Edit trần + preview/render).
+// thư mục job (./**) và đúng 1 lệnh preview; env không mang khoá/token; REELSLAB_JAIL = thư mục job cho preview.mjs.
+// REELSLAB_RESTRICT=off (hoặc community với mẫu gốc): bộ tool cũ (Read/Write/Edit trần + preview/render).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { stripSecrets } from '../engine/sandbox.mjs';
+import { mirrorEnvForChild } from '../engine/brand.mjs';
 
 export function findClaude() {
   if (process.env.CLAUDE_BIN && fs.existsSync(process.env.CLAUDE_BIN)) return process.env.CLAUDE_BIN;
@@ -23,7 +24,7 @@ export function findClaude() {
 /**
  * Lệnh thật để chạy Claude Code: { cmd, pre }. Trên Windows, Node không spawn được shim .cmd / shim không đuôi
  * của npm nếu không qua shell (ENOENT / EINVAL), mà qua shell thì phải tự quote tham số. Nên đọc shim lấy đích thật:
- * cli.js → chạy bằng chính node đang chạy LumReels; .exe → chạy thẳng.
+ * cli.js → chạy bằng chính node đang chạy ReelsLab; .exe → chạy thẳng.
  */
 export function claudeCommand() {
   const bin = findClaude();
@@ -63,7 +64,7 @@ export const ALLOWED_TOOLS = [
   'Edit(./**)',
   'Bash(node ../../engine/preview.mjs:*)',
 ];
-/** Bộ tool cũ (LUMREELS_RESTRICT=off, hoặc mẫu gốc khi cờ = community). */
+/** Bộ tool cũ (REELSLAB_RESTRICT=off, hoặc mẫu gốc khi cờ = community). */
 export const LEGACY_TOOLS = [
   'Read',
   'Write',
@@ -74,7 +75,7 @@ export const LEGACY_TOOLS = [
 
 /** Env cho tiến trình Claude có tool: bỏ mọi biến tên chứa KEY/TOKEN/SECRET/PASSWORD (L2), giữ token đăng nhập của chính Claude Code. */
 export function claudeEnv(extra = {}) {
-  return { ...stripSecrets(process.env, { keep: ['CLAUDE_CODE_OAUTH_TOKEN'] }), ...extra };
+  return { ...mirrorEnvForChild(stripSecrets(process.env, { keep: ['CLAUDE_CODE_OAUTH_TOKEN'] })), ...extra };
 }
 
 export function claudeArgs({ maxTurns = 40, model, restricted = true } = {}) {
@@ -100,7 +101,10 @@ export function runClaude(cwd, prompt, log = console.log, { timeoutMs = 25 * 60 
   if (!bin) return Promise.resolve({ ok: false, error: 'Không tìm thấy lệnh claude (đặt CLAUDE_BIN hoặc thêm vào PATH)' });
   return new Promise((resolve) => {
     log(`claude: ${bin}${model ? ' · model ' + model : ''}${restricted ? ' · chạy khoá' : ''} (cwd ${cwd})`);
-    const env = restricted ? claudeEnv({ LUMREELS_JAIL: path.resolve(cwd) }) : (({ ANTHROPIC_API_KEY, LUMREELS_JAIL, ...e }) => e)(process.env);
+    const jail = path.resolve(cwd);
+    const env = restricted
+      ? claudeEnv({ REELSLAB_JAIL: jail, LUMREELS_JAIL: jail })
+      : (({ ANTHROPIC_API_KEY, REELSLAB_JAIL, LUMREELS_JAIL, ...e }) => mirrorEnvForChild(e))(process.env);
     const p = spawnClaude(claudeArgs({ model, restricted }), { cwd, windowsHide: true, env });
     const raw = fs.createWriteStream(path.join(cwd, 'claude.stream.jsonl'));
     let buf = '';

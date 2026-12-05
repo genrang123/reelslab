@@ -81,7 +81,7 @@ export function editReady() {
   const st = setupStatus();
   return {
     ready: st.ready, missing: st.missing, setup: 'node edit/setup.mjs',
-    note: st.ready ? '' : `Chưa cài đủ phần Edit video (thiếu: ${st.missing.join(', ')}). Cần Python 3.10–3.12, ~6 GB gồm whisper large-v3. Chạy trong thư mục LumReels: node edit/setup.mjs`,
+    note: st.ready ? '' : `Chưa cài đủ phần Edit video (thiếu: ${st.missing.join(', ')}). Cần Python 3.10–3.12, ~6 GB gồm whisper large-v3. Chạy trong thư mục ReelsLab: node edit/setup.mjs`,
   };
 }
 

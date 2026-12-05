@@ -12,7 +12,7 @@
     'dr.refresh': 'Kiểm lại',
     'dr.close': 'Đóng',
     'dr.loading': 'Đang kiểm máy…',
-    'dr.loadErr': 'Không gọi được LumReels. Tải lại trang, hoặc mở lại app.',
+    'dr.loadErr': 'Không gọi được ReelsLab. Tải lại trang, hoặc mở lại app.',
     'dr.sumOk': 'Máy đủ để dựng video.',
     'dr.sumMissing': (v) => `Còn ${v.n} mục bắt buộc chưa đạt. Sửa theo hướng dẫn bên dưới rồi bấm Kiểm lại.`,
     'dr.req': 'Bắt buộc',
@@ -23,7 +23,7 @@
     'dr.runWin': 'Chạy trong PowerShell rồi mở lại app:',
     'dr.runNix': 'Chạy trong Terminal rồi mở lại app:',
     'dr.src.app': 'nhập trong app', 'dr.src.env': 'biến môi trường', 'dr.src.dotenv': 'file .env',
-    'dr.node.n': 'Node.js', 'dr.node.ok': 'Chạy LumReels. Cần bản {min} trở lên.', 'dr.node.missing': 'Bản đang dùng cũ quá, cần {min} trở lên. Cài bản LTS rồi mở lại app.',
+    'dr.node.n': 'Node.js', 'dr.node.ok': 'Chạy ReelsLab. Cần bản {min} trở lên.', 'dr.node.missing': 'Bản đang dùng cũ quá, cần {min} trở lên. Cài bản LTS rồi mở lại app.',
     'dr.ffmpeg.n': 'ffmpeg', 'dr.ffmpeg.ok': 'Ghép hình, nhạc và giọng thành MP4.', 'dr.ffmpeg.missing': 'Thiếu ffmpeg thì không xuất được MP4. Cài xong, tắt app rồi mở lại.',
     'dr.chrome.n': 'Google Chrome', 'dr.chrome.ok': 'Mở cảnh trong Chrome ẩn để chụp từng khung hình.', 'dr.chrome.missing': 'Thiếu Chrome thì không dựng được khung hình. Cài Chrome, hoặc đặt biến CHROME_PATH.', 'dr.chrome.warn': 'Đang dùng Microsoft Edge thay Chrome. Thường vẫn chạy; khung hình lỗi thì cài Chrome.',
     'dr.disk.n': 'Ổ đĩa trống', 'dr.disk.ok': 'Mỗi video cần khoảng 50–300 MB.', 'dr.disk.warn': 'Còn ít chỗ. Video dài có thể hết chỗ giữa chừng.', 'dr.disk.missing': 'Dưới {min} GB: dọn bớt file hoặc xoá video cũ trước khi dựng.',
@@ -35,7 +35,7 @@
     'dr.apikey.n': 'Khoá Anthropic API', 'dr.apikey.off': 'Trả theo lượt dùng, dựng nhanh nhất. Không có khoá thì dùng Claude Code.',
     'dr.apikey.ok': 'Khoá {hint} hợp lệ ({src}).', 'dr.apikey.bad': 'Khoá {hint} ({src}) bị từ chối: sai, hết hạn hoặc đã thu hồi.', 'dr.apikey.warn': 'Chưa kiểm được khoá {hint} ({src}): mất mạng hoặc máy chủ bận.',
     'dr.claude.n': 'Claude Code', 'dr.claude.off': 'Dùng gói Claude Pro/Max thay khoá API. Cài xong chạy claude auth login.', 'dr.claude.ok': 'Đã cài, đã đăng nhập.', 'dr.claude.okNoAuth': 'Đã cài.', 'dr.claude.warn': 'Đã cài nhưng chưa đăng nhập.', 'dr.claude.unknown': 'Đã cài, chưa rõ đã đăng nhập chưa. Chạy lệnh dưới để chắc chắn.',
-    'dr.apikey.unsafe': 'Khoá {hint} hợp lệ nhưng file khoá CHƯA được khoá quyền: tài khoản khác trên máy có thể đọc được. Xoá khoá trong app và dùng biến môi trường, hoặc tự chỉnh quyền file ~/.lumreels/credentials.json.',
+    'dr.apikey.unsafe': 'Khoá {hint} hợp lệ nhưng file khoá CHƯA được khoá quyền: tài khoản khác trên máy có thể đọc được. Xoá khoá trong app và dùng biến môi trường, hoặc tự chỉnh quyền file ~/.reelslab/credentials.json.',
     'dr.key.unsafe': ' Lưu ý: không khoá được quyền file khoá, tài khoản khác trên máy có thể đọc được.',
     'dr.key.shape': 'Khoá không đúng dạng: dán nguyên khoá bắt đầu bằng sk-ant-, không có dấu cách.',
     'dr.voice.n': 'Giọng đọc', 'dr.voice.ok': 'Có giọng đọc chạy trên máy ({list}).', 'dr.voice.warn': 'Chỉ có edge-tts (cần mạng). Cài VieNeu để đọc tiếng Việt ngay trên máy.', 'dr.voice.off': 'Chưa có giọng đọc. Video vẫn có nhạc và tiếng động.',
@@ -43,7 +43,7 @@
     'dr.ollama.n': 'Ollama', 'dr.ollama.ok': 'Đang chạy. Dành cho chế độ dựng không cần Claude (sắp có).', 'dr.ollama.warn': 'Đã cài nhưng chưa chạy.', 'dr.ollama.off': 'Chưa cần. Dành cho chế độ dựng không cần Claude (sắp có).',
     'dr.key.label': 'Dán khoá Anthropic', 'dr.key.ph': 'sk-ant-…', 'dr.key.save': 'Lưu và kiểm tra', 'dr.key.test': 'Kiểm tra khoá đang dùng', 'dr.key.remove': 'Xoá khoá trong app',
     'dr.key.where': 'Lấy khoá ở console.anthropic.com',
-    'dr.key.note': 'Khoá chỉ lưu trên máy này (~/.lumreels/credentials.json, chỉ tài khoản của bạn đọc được) và chỉ gửi tới Anthropic. Khoá nhập ở đây được ưu tiên hơn khoá trong biến môi trường hoặc .env.',
+    'dr.key.note': 'Khoá chỉ lưu trên máy này (~/.reelslab/credentials.json, chỉ tài khoản của bạn đọc được) và chỉ gửi tới Anthropic. Khoá nhập ở đây được ưu tiên hơn khoá trong biến môi trường hoặc .env.',
     'dr.key.checking': 'Đang kiểm…', 'dr.key.empty': 'Dán khoá vào ô trước đã.',
     'dr.key.valid': 'Khoá {hint} hợp lệ, đã lưu.', 'dr.key.validTest': 'Khoá {hint} hợp lệ.',
     'dr.key.invalid': 'Khoá {hint} bị từ chối (401): sai hoặc đã thu hồi. Kiểm tra lại rồi dán lại.',
@@ -66,7 +66,7 @@
     'dr.refresh': 'Check again',
     'dr.close': 'Close',
     'dr.loading': 'Checking your computer…',
-    'dr.loadErr': 'Could not reach LumReels. Reload the page or reopen the app.',
+    'dr.loadErr': 'Could not reach ReelsLab. Reload the page or reopen the app.',
     'dr.sumOk': 'Your computer can build videos.',
     'dr.sumMissing': (v) => `${v.n} required item${v.n === 1 ? ' is' : 's are'} not ready. Follow the steps below, then click Check again.`,
     'dr.req': 'Required',
@@ -77,7 +77,7 @@
     'dr.runWin': 'Run in PowerShell, then reopen the app:',
     'dr.runNix': 'Run in Terminal, then reopen the app:',
     'dr.src.app': 'set in the app', 'dr.src.env': 'environment variable', 'dr.src.dotenv': '.env file',
-    'dr.node.n': 'Node.js', 'dr.node.ok': 'Runs LumReels. Needs version {min} or newer.', 'dr.node.missing': 'This version is too old, LumReels needs {min} or newer. Install the LTS build and reopen the app.',
+    'dr.node.n': 'Node.js', 'dr.node.ok': 'Runs ReelsLab. Needs version {min} or newer.', 'dr.node.missing': 'This version is too old, ReelsLab needs {min} or newer. Install the LTS build and reopen the app.',
     'dr.ffmpeg.n': 'ffmpeg', 'dr.ffmpeg.ok': 'Joins picture, music and voice into an MP4.', 'dr.ffmpeg.missing': 'Without ffmpeg there is no MP4 export. Install it, then close and reopen the app.',
     'dr.chrome.n': 'Google Chrome', 'dr.chrome.ok': 'Opens each scene in a hidden Chrome to capture every frame.', 'dr.chrome.missing': 'Without Chrome no frames can be rendered. Install Chrome or set CHROME_PATH.', 'dr.chrome.warn': 'Using Microsoft Edge instead of Chrome. Usually fine; install Chrome if frames break.',
     'dr.disk.n': 'Free disk space', 'dr.disk.ok': 'Each video needs about 50–300 MB.', 'dr.disk.warn': 'Running low. Long videos may run out of space halfway.', 'dr.disk.missing': 'Under {min} GB: free up space or delete old videos before building.',
@@ -89,7 +89,7 @@
     'dr.apikey.n': 'Anthropic API key', 'dr.apikey.off': 'Pay per use, fastest builds. Without a key, Claude Code is used.',
     'dr.apikey.ok': 'Key {hint} is valid ({src}).', 'dr.apikey.bad': 'Key {hint} ({src}) was rejected: wrong, expired or revoked.', 'dr.apikey.warn': 'Could not check key {hint} ({src}): offline or the server is busy.',
     'dr.claude.n': 'Claude Code', 'dr.claude.off': 'Use a Claude Pro/Max plan instead of an API key. After installing, run claude auth login.', 'dr.claude.ok': 'Installed and signed in.', 'dr.claude.okNoAuth': 'Installed.', 'dr.claude.warn': 'Installed but not signed in.', 'dr.claude.unknown': 'Installed; sign-in status unknown. Run the command below to make sure.',
-    'dr.apikey.unsafe': 'Key {hint} is valid but the key file could NOT be locked down: other accounts on this computer may read it. Remove the key from the app and use an environment variable, or fix the permissions of ~/.lumreels/credentials.json yourself.',
+    'dr.apikey.unsafe': 'Key {hint} is valid but the key file could NOT be locked down: other accounts on this computer may read it. Remove the key from the app and use an environment variable, or fix the permissions of ~/.reelslab/credentials.json yourself.',
     'dr.key.unsafe': ' Warning: the key file could not be locked down; other accounts on this computer may read it.',
     'dr.key.shape': 'That does not look like a key: paste the whole key starting with sk-ant-, no spaces.',
     'dr.voice.n': 'Voice-over', 'dr.voice.ok': 'Local voices available ({list}).', 'dr.voice.warn': 'Only edge-tts (needs internet). Install VieNeu for offline Vietnamese voices.', 'dr.voice.off': 'No voices yet. Videos still get music and sound effects.',
@@ -97,7 +97,7 @@
     'dr.ollama.n': 'Ollama', 'dr.ollama.ok': 'Running. For the upcoming no-Claude build mode.', 'dr.ollama.warn': 'Installed but not running.', 'dr.ollama.off': 'Not needed yet. For the upcoming no-Claude build mode.',
     'dr.key.label': 'Paste your Anthropic key', 'dr.key.ph': 'sk-ant-…', 'dr.key.save': 'Save and check', 'dr.key.test': 'Check current key', 'dr.key.remove': 'Remove key from app',
     'dr.key.where': 'Get a key at console.anthropic.com',
-    'dr.key.note': 'The key stays on this computer (~/.lumreels/credentials.json, readable only by your account) and is only sent to Anthropic. A key set here wins over one in an environment variable or .env.',
+    'dr.key.note': 'The key stays on this computer (~/.reelslab/credentials.json, readable only by your account) and is only sent to Anthropic. A key set here wins over one in an environment variable or .env.',
     'dr.key.checking': 'Checking…', 'dr.key.empty': 'Paste a key into the box first.',
     'dr.key.valid': 'Key {hint} is valid and saved.', 'dr.key.validTest': 'Key {hint} is valid.',
     'dr.key.invalid': 'Key {hint} was rejected (401): wrong or revoked. Check it and paste again.',
@@ -147,9 +147,10 @@
   let loading = false;
   let keyMsg = null; // { cls, text }
   let fvState = { hidden: false, sending: false, started: false, err: '', forced: false };
-  const SEEN = 'lumreels.doctor.seen';
-  const FV_HIDE = 'lumreels.firstVideo.hidden';
-  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } } };
+  const SEEN = 'reelslab.doctor.seen';
+  const FV_HIDE = 'reelslab.firstVideo.hidden';
+  const S = window.ReelsLabStorage;
+  const store = { get: (k) => S.getRaw(k), set: (k, v) => S.setRaw(k, v) };
   fvState.hidden = store.get(FV_HIDE) === '1';
 
   // ---------- nút trên thanh trên ----------
@@ -229,7 +230,7 @@
         else {
           input.value = ''; report(j, true);
           if (j.restricted === false) keyMsg = { cls: 'warn', text: keyMsg.text + t('dr.key.unsafe') };
-          window.dispatchEvent(new Event('lumreels:config'));
+          window.dispatchEvent(new Event('reelslab:config'));
         }
       } catch { keyMsg = { cls: 'bad', text: t('dr.loadErr') }; }
       await load({ quiet: true });
@@ -253,7 +254,7 @@
         try {
           const r = await fetch('/api/doctor/key', { method: 'DELETE' }); const j = await r.json();
           keyMsg = r.ok ? { cls: 'ok', text: t('dr.key.removed') + (j.key?.present ? t('dr.key.nowUsing', { hint: j.key.hint, src: srcName(j.key.source) }) : '') } : { cls: 'bad', text: I.srv(j.error) };
-          window.dispatchEvent(new Event('lumreels:config'));
+          window.dispatchEvent(new Event('reelslab:config'));
         } catch { keyMsg = { cls: 'bad', text: t('dr.loadErr') }; }
         await load({ quiet: true });
       });
@@ -351,7 +352,7 @@
     const go = h('button.go.fv-go', { type: 'button', icon: IC.play, disabled: fvState.sending || fvState.started }, h('span', {}, fvState.sending ? t('fv.sending') : t('fv.go')));
     go.addEventListener('click', startFirst);
     const edit = h('button.mini.fv-edit', { type: 'button' }, t('fv.edit'));
-    edit.addEventListener('click', () => window.dispatchEvent(new CustomEvent('lumreels:prefill', { detail: { templateId: fv.templateId, content: fvContent(), durationS: fv.durationS, ratio: fv.aspect } })));
+    edit.addEventListener('click', () => window.dispatchEvent(new CustomEvent('reelslab:prefill', { detail: { templateId: fv.templateId, content: fvContent(), durationS: fv.durationS, ratio: fv.aspect } })));
     const thumb = h('img', { src: `/thumbs/${fv.templateId}.webp`, alt: '', width: '90', height: '160', loading: 'lazy' });
     thumb.addEventListener('error', () => { if (!thumb.dataset.f) { thumb.dataset.f = '1'; thumb.src = `/poster/${fv.templateId}.svg`; } }, { once: false });
     const card = h('article.fv', { 'aria-labelledby': 'fvH' },
@@ -381,7 +382,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(I.srv(j.error) || String(r.status));
       fvState = { ...fvState, sending: false, started: true };
-      window.dispatchEvent(new Event('lumreels:jobs-reload'));
+      window.dispatchEvent(new Event('reelslab:jobs-reload'));
     } catch (e) {
       fvState = { ...fvState, sending: false, err: e.message };
     }
@@ -389,7 +390,7 @@
     slot.querySelector('.fv-ok, .fv-err')?.focus?.();
   }
 
-  window.addEventListener('lumreels:lang', () => { paintBtn(); if (dlg.open) render(); renderCard(); });
+  window.addEventListener('reelslab:lang', () => { paintBtn(); if (dlg.open) render(); renderCard(); });
 
   // ---------- lần đầu ----------
   paintBtn();

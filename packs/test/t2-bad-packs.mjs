@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { check, info, done } from './helpers.mjs';
 
-const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-t2-'));
-process.env.LUMREELS_HOME = HOME;
+const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-t2-'));
+process.env.REELSLAB_HOME = HOME;
 const { exportPack, readPack, installPack, contentHash, MAX_ITEMS } = await import('../pack.mjs');
 const { packsDir } = await import('../registry.mjs');
 
@@ -28,6 +28,7 @@ const cases = [
   ['slug "../x"', variant((p) => { p.items[0].slug = '../x'; }), /slug/],
   ['slug "con" (tên thiết bị Windows)', variant((p) => { p.items[0].slug = 'con'; }), /slug/],
   ['tác giả "local"', variant((p) => { p.id = 'local.thu'; }), /local/],
+  ['tác giả "reelslab" không chữ ký', variant((p) => { p.id = 'reelslab.gia-mao'; }), /chữ ký/],
   ['tác giả "lumreels" không chữ ký', variant((p) => { p.id = 'lumreels.gia-mao'; }), /chữ ký/],
   ['text có <script>', variant((p) => withText(p, 'template', (t) => t.replace('## 11. Đừng làm', '<script>alert(1)</script>\n\n## 11. Đừng làm'))), /thẻ HTML/],
   ['text có URL', variant((p) => withText(p, 'template', (t) => t.replace('## 11. Đừng làm', 'Xem thêm https://example.com/x\n\n## 11. Đừng làm'))), /URL/],
@@ -39,7 +40,7 @@ const cases = [
   ['201 mục', variant((p) => { const t = p.items[0]; p.items = Array.from({ length: MAX_ITEMS + 1 }, (_, i) => ({ ...t, slug: `mau-${String(i).padStart(3, '0')}` })); }), /tối đa 200/],
 ];
 
-console.log(`== T2: ${cases.length} gói độc (LUMREELS_HOME=${HOME})`);
+console.log(`== T2: ${cases.length} gói độc (REELSLAB_HOME=${HOME})`);
 const okBase = readPack(Buffer.from(JSON.stringify(base)));
 check(okBase.report.errors.length === 0, 'gói tốt (mốc so) qua kiểm', okBase.report.errors[0] || '');
 const before = fs.existsSync(packsDir()) ? fs.readdirSync(packsDir()) : [];

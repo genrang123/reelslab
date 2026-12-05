@@ -2,7 +2,7 @@
 // → AI viết guidance theo khuôn GUIDANCE-SPEC + seen.json → kiểm (lint L6 + gỡ thương hiệu bằng code) → dựng thử 1 job
 // chạy khoá → đo bản dựng thử, so số với gốc → AI duyệt 2 lưới + sửa guidance 1 vòng → nháp "ready" → người dùng Lưu
 // (vào gói local.mine, "Của tôi") hoặc Bỏ.
-//   Nơi lưu: ~/.lumreels/drafts/<draftId>/ (đổi bằng LUMREELS_HOME). Video tham khảo, khung hình KHÔNG BAO GIỜ vào gói,
+//   Nơi lưu: ~/.reelslab/drafts/<draftId>/ (đổi bằng REELSLAB_HOME; đọc tương thích ~/.lumreels/drafts). Video tham khảo, khung hình KHÔNG BAO GIỜ vào gói,
 //   tự xoá khi Lưu/Bỏ (giữ draft.json + study.json + guidance).
 //   AI viết guidance: Claude Code chỉ có tool Read + Write, quyền Read(./**) + Edit(./**) (không Bash), cwd = thư mục work/ của nháp;
 //   hoặc Anthropic API (không tool) nếu chế độ là api.
@@ -13,10 +13,11 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { lintGuidance, lintWebp, parseFrontmatter, CATEGORIES } from './lint.mjs';
-import { home, draftsDir, DRAFT_ID_RE, packDir, validSlug, readPackManifest, itemFile } from './registry.mjs';
+import { home, draftsDir, legacyDraftsDir, DRAFT_ID_RE, packDir, validSlug, readPackManifest, readPrimaryPackManifest, itemFile } from './registry.mjs';
 import { ENGINE_VERSION } from './pack.mjs';
 import { spawnClaude, claudeEnv, findClaude } from '../generator/claude.mjs';
 import { config, costOf } from '../generator/config.mjs';
+import { brandEnv, mirrorEnvForChild } from '../engine/brand.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const MINE = 'local.mine';
@@ -33,12 +34,22 @@ const httpErr = (code, msg) => Object.assign(new Error(msg), { code });
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 // ---------- đường dẫn ----------
+function draftDirIn(base, id) {
+  const b = path.resolve(base);
+  const d = path.resolve(b, id);
+  if (path.dirname(d) !== b) throw httpErr(400, 'id nháp không hợp lệ');
+  return d;
+}
 export function draftDir(id) {
   if (typeof id !== 'string' || !DRAFT_ID_RE.test(id)) throw httpErr(400, 'id nháp không hợp lệ');
-  const base = path.resolve(draftsDir());
-  const d = path.resolve(base, id);
-  if (path.dirname(d) !== base) throw httpErr(400, 'id nháp không hợp lệ');
-  return d;
+  const primary = draftDirIn(draftsDir(), id);
+  if (fs.existsSync(primary)) return primary;
+  const lb = legacyDraftsDir();
+  if (lb) {
+    const legacy = draftDirIn(lb, id);
+    if (fs.existsSync(legacy)) return legacy;
+  }
+  return primary;
 }
 const workDir = (id) => path.join(draftDir(id), 'work');
 const draftFile = (id) => path.join(draftDir(id), 'draft.json');
@@ -53,9 +64,12 @@ function writeDraft(d) {
 }
 function patchDraft(id, patch) { const d = readDraft(id); if (!d) return null; Object.assign(d, patch); return writeDraft(d); }
 export function listDrafts() {
-  const base = draftsDir();
-  if (!fs.existsSync(base)) return [];
-  return fs.readdirSync(base).filter((x) => DRAFT_ID_RE.test(x)).map(readDraft).filter(Boolean)
+  const ids = new Set();
+  for (const base of [draftsDir(), legacyDraftsDir()].filter(Boolean)) {
+    if (!fs.existsSync(base)) continue;
+    for (const x of fs.readdirSync(base)) if (DRAFT_ID_RE.test(x)) ids.add(x);
+  }
+  return [...ids].map(readDraft).filter(Boolean)
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 function logLine(id, line) {
@@ -82,7 +96,8 @@ function runProc(cmd, args, { cwd, onLine, timeoutMs = 10 * 60 * 1000, env } = {
   });
 }
 function pythonBin() {
-  if (process.env.LUMREELS_PYTHON) return process.env.LUMREELS_PYTHON;
+  const py = brandEnv('PYTHON');
+  if (py) return py;
   const venv = process.platform === 'win32' ? path.join(ROOT, 'edit', '.venv', 'Scripts', 'python.exe') : path.join(ROOT, 'edit', '.venv', 'bin', 'python');
   if (fs.existsSync(venv)) return venv;
   return process.platform === 'win32' ? 'python' : 'python3';
@@ -96,7 +111,7 @@ export async function study(video, outDir, { from = 0, dur = LIMITS.segS, frames
   const args = ['-X', 'utf8', path.join(ROOT, 'tools', 'study.py'), video, outDir, '--from', String(from), '--dur', String(dur)];
   if (!frames) args.push('--no-frames');
   if (!whisper) args.push('--no-whisper');
-  const r = await runProc(pythonBin(), args, { env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' }, onLine: (l) => { if (l.startsWith('@progress')) log('đo: ' + l.slice(10)); } });
+  const r = await runProc(pythonBin(), args, { env: mirrorEnvForChild({ ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' }), onLine: (l) => { if (l.startsWith('@progress')) log('đo: ' + l.slice(10)); } });
   const f = path.join(outDir, 'study.json');
   if (r.code !== 0 || !fs.existsSync(f)) throw new Error('đo video lỗi (tools/study.py): ' + (r.err || r.out).trim().slice(-400));
   return JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -242,7 +257,7 @@ async function apiWriter(cwd, prompt, { images, files, model, log }) {
   return { ok: true, costUSD, outTokens: msg.usage.output_tokens };
 }
 /** Chế độ AI cho nháp: giống job (auto → api nếu có khoá → claude). */
-export function learnEngine(mode = process.env.LUMREELS_LEARN_MODE || 'auto') {
+export function learnEngine(mode = brandEnv('LEARN_MODE') || 'auto') {
   if (mode === 'api' || mode === 'claude') return mode;
   if (config.hasApiKey()) return 'api';
   if (findClaude()) return 'claude';
@@ -251,7 +266,7 @@ export function learnEngine(mode = process.env.LUMREELS_LEARN_MODE || 'auto') {
 async function callWriter(id, tag, prompt, { images, files, log }) {
   const engine = learnEngine();
   if (!engine) throw new Error('Chưa có AI để viết guidance (cài Claude Code hoặc đặt ANTHROPIC_API_KEY)');
-  const model = process.env.LUMREELS_LEARN_MODEL || (engine === 'api' ? 'claude-sonnet-5-5' : 'sonnet');
+  const model = brandEnv('LEARN_MODEL') || (engine === 'api' ? 'claude-sonnet-5-5' : 'sonnet');
   log(`AI ${tag}: ${engine} · ${model}`);
   const r = engine === 'api'
     ? await apiWriter(workDir(id), prompt, { images, files, model, log }).catch((e) => ({ ok: false, error: e.message, costUSD: 0 }))
@@ -447,7 +462,7 @@ export function setFrontmatter(text, { id, title }) {
 
 /**
  * Chạy trọn 1 nháp từ trạng thái hiện tại tới ready (hoặc error). opts: {log, runTest(jobId) → job}.
- * Ghi thời gian + chi phí thật từng bước vào draft.json (steps, runs) và ~/.lumreels/drafts/learn-log.jsonl.
+ * Ghi thời gian + chi phí thật từng bước vào draft.json (steps, runs) và ~/.reelslab/drafts/learn-log.jsonl.
  */
 export async function runDraft(id, { log: extLog = () => {}, runTest = defaultRunTest } = {}) {
   if (running && running !== id) throw httpErr(429, 'Đang tạo 1 mẫu khác, chờ xong rồi thử tiếp');
@@ -559,7 +574,7 @@ async function testAndCompare(id, { log, runTest }) {
   try { content = fs.readFileSync(path.join(w, 'test-content.txt'), 'utf8').trim().slice(0, 600); } catch { /* AI không ghi */ }
   const seen = loadSeen(id);
   if (!content || seenHits(content, seen).length) content = scrubSeen(content, seen).trim() || 'Ba mẹo nhỏ giúp góc học tập gọn hơn mỗi sáng.\nMẹo 1: dọn bàn 2 phút trước khi ngủ.\nKênh: Góc Nhỏ.';
-  const job = createJob({ templateId: `draft:${id}`, content, durationS: 8, mode: process.env.LUMREELS_LEARN_TEST_MODE || 'auto', model: process.env.LUMREELS_LEARN_TEST_MODEL || 'auto', source: 'draft-test' });
+  const job = createJob({ templateId: `draft:${id}`, content, durationS: 8, mode: brandEnv('LEARN_TEST_MODE') || 'auto', model: brandEnv('LEARN_TEST_MODEL') || 'auto', source: 'draft-test' });
   patchDraft(id, { testJobId: job.id, testContent: content });
   log(`dựng thử: job ${job.id} (chạy khoá, mẫu draft:${id})`);
   let j = await runTest(job.id);
@@ -645,7 +660,7 @@ function writeMineManifest(mutate) {
   const dir = packDir(MINE);
   fs.mkdirSync(path.join(dir, 'templates'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'thumbs'), { recursive: true });
-  const cur = readPackManifest(MINE) || {
+  const cur = readPrimaryPackManifest(MINE) || {
     lumpack: 1, id: MINE, version: '1.0.0', name: 'Của tôi', nameEn: 'Mine', author: { name: 'local' }, license: 'CC-BY-4.0',
     engine: { min: ENGINE_VERSION }, provenance: 'style-study', items: [], contentHash: null, sig: null, source: 'local', verified: false, installedAt: new Date().toISOString(),
   };

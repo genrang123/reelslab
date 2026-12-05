@@ -147,7 +147,7 @@ export function callClaude(prompt, { model = process.env.EDIT_MODEL || MODEL_IDS
   if (!findClaude()) return Promise.reject(new Error('Không tìm thấy lệnh claude (cài Claude Code hoặc đặt CLAUDE_BIN)'));
   const args = ['-p', '--output-format', 'json', '--permission-mode', 'default', '--tools', '',
     '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence', '--max-turns', '2', '--model', model];
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-edit-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-edit-'));
   log(`LLM: ${model}`);
   return new Promise((resolve, reject) => {
     const p = spawnClaude(args, { cwd, windowsHide: true, env: (({ ANTHROPIC_API_KEY, ...e }) => e)(process.env) });

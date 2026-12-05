@@ -5,8 +5,9 @@ import { spawnSync } from 'node:child_process';
 import { MUSIC_STYLES, MUSIC_LIST } from './music.mjs';
 import { DEFAULT_VOICE, DEFAULT_VOICE_EN, voiceLang, detectLang, isKokoroVoice, edgeVoiceFor } from './voice.mjs';
 import { isCloneVoice, readClone, listClones } from './voice-store.mjs';
+import { brandEnv } from '../brand.mjs';
 
-const PY = process.env.LUMREELS_PYTHON || 'python';
+const pyBin = () => brandEnv('PYTHON') || 'python';
 
 /** Giọng VieNeu v3 Turbo có sẵn (preset). */
 export const VIENEU_VOICES = [
@@ -38,7 +39,7 @@ export const VOICE_SAMPLE_TEXT_EN = 'Hi there, this is a voice sample from Lumfi
 export const sampleTextFor = (voice) => (voiceLang(voice) === 'en' ? VOICE_SAMPLE_TEXT_EN : VOICE_SAMPLE_TEXT);
 export { voiceLang, detectLang };
 
-const hasPyModule = (m) => spawnSync(PY, ['-c', `import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('${m}') else 1)`], { windowsHide: true, timeout: 20000 }).status === 0;
+const hasPyModule = (m) => spawnSync(pyBin(), ['-c', `import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('${m}') else 1)`], { windowsHide: true, timeout: 20000 }).status === 0;
 let tools = null;
 /** Máy có VieNeu / Kokoro / edge-tts không (kiểm 1 lần mỗi tiến trình). */
 export function ttsAvailable(refresh = false) {

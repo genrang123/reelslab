@@ -1,5 +1,5 @@
 // Tiếng của bản dựng: GIỌNG GỐC (đã cắt + nối crossfade 20 ms trong bản nền) + nhạc người dùng (tự hạ khi nói,
-// khoá theo giọng) + tiếng động LumReels (engine/audio/sfx.mjs) → chỉnh về −14 LUFS, đỉnh ≤ −1,5 dBTP.
+// khoá theo giọng) + tiếng động ReelsLab (engine/audio/sfx.mjs) → chỉnh về −14 LUFS, đỉnh ≤ −1,5 dBTP.
 // Giọng không bị nén hay đổi; chỉ cả bản trộn được nâng/hạ một mức chung và chặn đỉnh.
 import fs from 'node:fs';
 import path from 'node:path';

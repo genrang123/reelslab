@@ -1,4 +1,4 @@
-"""LumReels Edit: the Python side, built on the AskEditor pack's core (edit/askeditor/fx, MIT).
+"""ReelsLab Edit: the Python side, built on the AskEditor pack's core (edit/askeditor/fx, MIT).
 
     python -X utf8 lumedit.py analyze <proxy.mp4> --out analysis.json
     python -X utf8 lumedit.py render <edl.json> --out base.mp4 [--draft-captions] [--no-check]
@@ -715,7 +715,7 @@ def cmd_qc(video_path: Path, out: Path) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="lumedit")
+    ap = argparse.ArgumentParser(prog="reelslab-edit")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("analyze"); a.add_argument("proxy"); a.add_argument("--out", required=True)
     r = sub.add_parser("render"); r.add_argument("edl"); r.add_argument("--out", required=True)

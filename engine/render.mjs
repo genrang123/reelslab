@@ -2,7 +2,7 @@
 // node engine/render.mjs <sceneDir> -o out.mp4 [--audio nhac.mp3] [--quality draft|looks|delivery]
 // MP4 H.264 30fps qua HyperFrames, cỡ theo #root của cảnh (1080x1920 hoặc khung khác: engine/ratio.mjs). --audio: ghép 1 file âm thanh (giọng đọc/nhạc) sau khi render hình.
 // Có <sceneDir>/audio.json thì tự trộn nhạc + sfx + lời (engine/audio/) và ghép; bản không tiếng giữ ở out.silent.mp4.
-// Khoá như preview.mjs: LUMREELS_JAIL (thoát mã 2 nếu cảnh / file ra / --audio ngoài jail), CSP, Chromium không mạng.
+// Khoá như preview.mjs: REELSLAB_JAIL / LUMREELS_JAIL (thoát mã 2 nếu cảnh / file ra / --audio ngoài jail), CSP, Chromium không mạng.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +10,10 @@ import { syncLib, lintScene, runHF, run, parseArgs, probe } from './lib.mjs';
 import { fontCheck } from './fontcheck.mjs';
 import { loadAudioSpec, addAudio } from './audio/mix.mjs';
 import { applyAudioPrefs } from './audio/prefs.mjs';
-import { assertJail, withCsp, offlineEnv, lockEngine, JailError } from './sandbox.mjs';
+import { assertJail, jailDir, withCsp, offlineEnv, lockEngine, JailError } from './sandbox.mjs';
+import { loadDotEnv } from './brand.mjs';
 
-export async function render(sceneDir, outFile, { audio, audioPrefs, quality = 'looks', log = console.log, restricted = !!process.env.LUMREELS_JAIL, expect = null } = {}) {
+export async function render(sceneDir, outFile, { audio, audioPrefs, quality = 'looks', log = console.log, restricted = !!jailDir(), expect = null } = {}) {
   sceneDir = path.resolve(sceneDir);
   outFile = path.resolve(outFile || path.join(sceneDir, 'out.mp4'));
   assertJail([sceneDir, outFile, audio && path.resolve(audio)]);
@@ -76,6 +77,7 @@ export async function render(sceneDir, outFile, { audio, audioPrefs, quality = '
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+  loadDotEnv(undefined, { onlyBrand: true });
   const { pos, opt } = parseArgs(process.argv.slice(2));
   if (!pos[0]) { console.error('Dùng: node engine/render.mjs <sceneDir> -o out.mp4 [--audio file] [--quality draft|looks|delivery]'); process.exit(2); }
   const t0 = Date.now();

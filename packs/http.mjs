@@ -36,7 +36,7 @@ function prune() {
 /** Lỗi đọc gói → mã cho UI tự chọn chữ VI/EN: not-pack | engine | rejected. */
 function errorCode(errors) {
   if (!errors.length) return null;
-  if (errors.some((e) => /cần LumReels ≥/.test(e))) return 'engine';
+  if (errors.some((e) => /cần (?:ReelsLab|LumReels) ≥/.test(e))) return 'engine';
   if (errors.some((e) => /không phải (file )?gói|không đọc được file gói|^file gói >|không phải file$/.test(e))) return 'not-pack';
   return 'rejected';
 }
@@ -138,7 +138,7 @@ export async function handlePackRoute(req, res, p, { send, readBody, serveFile, 
       if (len > MAX_FILE_BYTES + 64 * 1024) { sendAndClose(res, req, send, 413, { error: `file gói > ${MAX_FILE_BYTES / 1024 / 1024} MB`, code: 'not-pack' }); return true; }
       if (inspecting) { sendAndClose(res, req, send, 429, { error: 'đang đọc 1 gói khác, chờ chút rồi thử lại' }); return true; }
       inspecting = true;
-      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-inspect-'));
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-inspect-'));
       try {
         const { files } = await parseMultipart(req, {
           maxBytes: MAX_FILE_BYTES + 64 * 1024, tooBig: `file gói > ${MAX_FILE_BYTES / 1024 / 1024} MB`,

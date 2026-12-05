@@ -90,7 +90,7 @@ export class Timeline {
    * đủ 2 chữ đầu (~6,4 px/ký tự cỡ 11 px + lề 16 px). Video dài thì cuộn ngang.
    */
   openDefault() {
-    const saved = Number(ls.get('lumreels.studio.pps'));
+    const saved = Number(ls.get('reelslab.studio.pps'));
     let p = Number.isFinite(saved) && saved >= PPS_MIN && saved <= PPS_MAX ? saved : null;
     if (p == null) {
       const need = (this.ctx.store.doc?.lines || []).filter((l) => l.end - l.start > 0.05).map((l) => {
@@ -102,7 +102,7 @@ export class Timeline {
     }
     this.setPps(p, true); this.sc.scrollLeft = 0;
   }
-  remember() { ls.set('lumreels.studio.pps', Math.round(this.pps * 10) / 10); }
+  remember() { ls.set('reelslab.studio.pps', Math.round(this.pps * 10) / 10); }
 
   // ---- vẽ toàn bộ (nạp / đổi doc / phóng) ----
   layout() {

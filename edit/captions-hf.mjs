@@ -1,11 +1,12 @@
 // Phụ đề bản chính: một cảnh HyperFrames nền trong suốt (chỉ có chữ), render ra WebM VP9 có alpha,
-// rồi ffmpeg chồng lên video nền. Font tiếng Việt lấy từ engine/fonts (fonts.css của LumReels).
+// rồi ffmpeg chồng lên video nền. Font tiếng Việt lấy từ engine/fonts (fonts.css của ReelsLab).
 // Mốc chữ đổi từ giây nguồn sang giây bản ra theo keep[] của EDL — cùng luật chia thẻ với phụ đề nháp (lumedit.py).
 // Có câu móc (edl.hook) thì bản ra = [móc] + keep: timelineOf(edl) dời mọi mốc; móc lặp lại (repeat) thì chữ của
 // câu móc hiện 2 lần (đầu clip và chỗ cũ). Mọi kiểu hiện chữ là hàm của t − c.start (render(t) thuần, gsap seek).
 import fs from 'node:fs';
 import path from 'node:path';
 import { syncLib, runHF } from '../engine/lib.mjs';
+import { brandEnv } from '../engine/brand.mjs';
 import { toOutputNearest, outputDuration, timelineOf, SAFE, OUT, frameCy, captionFloor } from './edl.mjs';
 import { graphicsScene, GFX_RUNTIME } from './graphics.mjs';
 
@@ -410,7 +411,7 @@ export function writeGraphicScene(edl, g, sceneDir, { accent, from, dur }) {
   return { duration: d };
 }
 
-// Định dạng lớp chữ trong suốt (HyperFrames → ffmpeg chồng lên nền). LUMREELS_CAPTION_LAYER=png|webm|webm-fast|mov.
+// Định dạng lớp chữ trong suốt (HyperFrames → ffmpeg chồng lên nền). REELSLAB_CAPTION_LAYER=png|webm|webm-fast|mov (tương thích LUMREELS_CAPTION_LAYER).
 // Đo lớp chữ 32 s (967 khung) trên máy 20 luồng + RTX 3070 Ti, HF render / cỡ / ghép (overlay + NVENC):
 //   webm VP9 alpha 63,7 s / 0,9 MB / 5,7 s · webm --vp9-cpu-used 8 64,5 s (không nhanh hơn: chậm ở chụp khung, không ở VP9)
 //   mov ProRes 4444 55,7 s / 87 MB / 6,3 s · png (chuỗi PNG RGBA, không mã hoá video) 45,3 s / 33 MB / 5,9 s → mặc định png.
@@ -421,7 +422,7 @@ export const LAYERS = {
   png: { name: 'png', file: 'captions-png', hf: ['--format', 'png-sequence'], input: null },
   mov: { name: 'mov', file: 'captions.mov', hf: ['--format', 'mov'], input: [] },
 };
-export const LAYER = LAYERS[String(process.env.LUMREELS_CAPTION_LAYER || '').trim().toLowerCase()] || LAYERS.png;
+export const LAYER = LAYERS[String(brandEnv('CAPTION_LAYER') || '').trim().toLowerCase()] || LAYERS.png;
 
 /** Tham số ffmpeg đọc lớp chữ (chuỗi PNG: mẫu tên file + số khung đầu). */
 export function layerInput(layer, file) {

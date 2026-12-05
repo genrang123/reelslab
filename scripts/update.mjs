@@ -3,14 +3,16 @@
 //   node scripts/update.mjs          : kiểm, có bản mới thì hỏi cập nhật (mặc định Có)
 //   node scripts/update.mjs --json   : chỉ kiểm, in JSON (server dùng để hiện thông báo trong giao diện)
 //   node scripts/update.mjs --yes    : có bản mới thì cập nhật luôn, không hỏi
-// Bỏ qua: LUMREELS_SKIP_UPDATE=1. Máy không có mạng / không phải bản clone git thì bỏ qua êm, app vẫn chạy.
+// Bỏ qua: REELSLAB_SKIP_UPDATE=1 (hoặc LUMREELS_SKIP_UPDATE=1). Máy không có mạng / không phải bản clone git thì bỏ qua êm, app vẫn chạy.
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { brandEnv, loadDotEnv } from '../engine/brand.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+loadDotEnv(ROOT, { onlyBrand: true });
 const git = (args, timeout = 15000) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', timeout, windowsHide: true });
 
 export function checkUpdate({ fetch = true } = {}) {
@@ -53,8 +55,8 @@ function ask(q) {
 async function main() {
   const argv = process.argv.slice(2);
   if (argv.includes('--json')) { process.stdout.write(JSON.stringify(checkUpdate())); return; }
-  if (process.env.LUMREELS_SKIP_UPDATE === '1') return;
-  console.log('LumReels: đang kiểm bản mới trên GitHub…');
+  if (brandEnv('SKIP_UPDATE') === '1') return;
+  console.log('ReelsLab: đang kiểm bản mới trên GitHub…');
   const r = checkUpdate();
   if (!r.ok) { console.log(`  Bỏ qua kiểm bản mới: ${r.reason}.`); return; }
   if (!r.behind) { console.log('  Đang dùng bản mới nhất.'); return; }
@@ -66,7 +68,7 @@ async function main() {
     console.log('  Tự gộp bằng: git stash && git pull && git stash pop   (rồi npm install nếu cần)\n');
     return;
   }
-  const yes = argv.includes('--yes') || process.env.LUMREELS_AUTO_UPDATE === '1' || (process.stdin.isTTY ? await ask('\n  Cập nhật ngay trước khi chạy? [Y/n] ') : false);
+  const yes = argv.includes('--yes') || brandEnv('AUTO_UPDATE') === '1' || (process.stdin.isTTY ? await ask('\n  Cập nhật ngay trước khi chạy? [Y/n] ') : false);
   if (!yes) { console.log('  Chạy bản hiện tại. Cập nhật sau bằng: git pull && npm install\n'); return; }
   const u = applyUpdate();
   if (u.ok) console.log(`  Đã cập nhật (${u.files} file). Đang khởi động bản mới…\n`);

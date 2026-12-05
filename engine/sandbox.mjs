@@ -1,6 +1,6 @@
 // Khoá engine khi dựng cảnh do AI viết (THIET-KE gói mẫu, luật L1–L4).
-//  - restrictMode(): cờ LUMREELS_RESTRICT = all | community | off (mặc định xem DEFAULT_RESTRICT).
-//  - assertJail(): khi có LUMREELS_JAIL (runClaude đặt cho tiến trình Claude), thư mục cảnh và file ra của
+//  - restrictMode(): cờ REELSLAB_RESTRICT (tương thích LUMREELS_RESTRICT) = all | community | off (mặc định xem DEFAULT_RESTRICT).
+//  - assertJail(): khi có REELSLAB_JAIL (hoặc LUMREELS_JAIL, runClaude đặt cho tiến trình Claude), thư mục cảnh và file ra của
 //    preview/render phải nằm trong jail, sai thì thoát mã 2 (L3).
 //  - withCsp(): chèn <meta CSP> + script chặn điều hướng/popup vào index.html trong lúc HyperFrames chạy,
 //    xong trả lại nguyên bản + mtime (L4). Đây là lớp chặn Internet công khai.
@@ -8,15 +8,20 @@
 //    LAN). KHÔNG chặn được Internet công khai qua http (ĐÃ THỬ, packs/test/t3-network.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
+import { brandEnv } from './brand.mjs';
 
-/** Mặc định khi không đặt LUMREELS_RESTRICT. Đổi sau khi chạy 3 job đối chứng (THIET-KE §7, §9). */
+/** Mặc định khi không đặt REELSLAB_RESTRICT. Đổi sau khi chạy 3 job đối chứng (THIET-KE §7, §9). */
 export const DEFAULT_RESTRICT = 'all';
 export const RESTRICT_MODES = ['all', 'community', 'off'];
 
 /** 'all' (mọi mẫu chạy khoá) | 'community' (chỉ mẫu không phải gốc) | 'off' (như cũ, không khoá). */
 export function restrictMode(env = process.env) {
-  const v = String(env.LUMREELS_RESTRICT ?? '').trim().toLowerCase();
+  const v = String(brandEnv('RESTRICT', env) ?? '').trim().toLowerCase();
   return RESTRICT_MODES.includes(v) ? v : DEFAULT_RESTRICT;
+}
+/** Đường dẫn jail hiện tại (REELSLAB_JAIL ưu tiên, rơi về LUMREELS_JAIL) hoặc null. */
+export function jailDir(env = process.env) {
+  return brandEnv('JAIL', env) || null;
 }
 /** Job của mẫu nguồn `source` ('builtin' | 'local' | 'pack') có chạy khoá không. Mẫu không phải gốc: luôn khoá, kể cả cờ = off. */
 export function isRestrictedSource(source = 'builtin', env = process.env) {
@@ -46,7 +51,7 @@ export const CSP = "default-src 'self' 'unsafe-inline' data: blob:; connect-src 
 //    cửa sổ này, bị Navigation API chặn; form.submit/requestSubmit vô hiệu; document.open 3 đối số (= window.open) trả null;
 //  - MutationObserver gỡ thêm lần nữa (lưới cuối, cho thẻ có sẵn trong HTML tĩnh).
 // Hàm dưới đây được chèn nguyên văn (toString) vào trang cảnh, không dùng biến ngoài.
-function lumreelsGuard() {
+function reelslabGuard() {
   var W = window, D = Document.prototype, E = Element.prototype, N = Node.prototype, F = DocumentFragment.prototype;
   var dp = Object.defineProperty, gd = Object.getOwnPropertyDescriptor;
   var lock = function (o, k, v) { try { dp(o, k, { value: v, writable: false, configurable: false }); } catch (_) { /* bỏ qua */ } };
@@ -88,7 +93,7 @@ function lumreelsGuard() {
     var k;
     try { k = nodeType.call(n); } catch (_) { return n; }
     if (k === 1) {
-      if (matches.call(n, DROP)) return createComment.call(document, 'lumreels: bỏ thẻ bị chặn');
+      if (matches.call(n, DROP)) return createComment.call(document, 'reelslab: bỏ thẻ bị chặn');
       if (matches.call(n, LINK)) arm(n);
       clean(n);
     } else if (k === 11 || k === 9) clean(n);
@@ -240,9 +245,9 @@ function lumreelsGuard() {
     }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['target'] });
   } catch (_) { /* bỏ qua */ }
 }
-const GUARD = `(${lumreelsGuard.toString()})();`;
-const CSP_TAG = `<meta http-equiv="Content-Security-Policy" content="${CSP}" data-lumreels-csp="1"><script data-lumreels-csp="1">${GUARD}</script>`;
-const CSP_RE = /<meta[^>]*data-lumreels-csp="1"[^>]*><script data-lumreels-csp="1">[\s\S]*?<\/script>\s*/gi;
+const GUARD = `(${reelslabGuard.toString()})();`;
+const CSP_TAG = `<meta http-equiv="Content-Security-Policy" content="${CSP}" data-reelslab-csp="1"><script data-reelslab-csp="1">${GUARD}</script>`;
+const CSP_RE = /<meta[^>]*data-(?:reelslab|lumreels)-csp="1"[^>]*><script data-(?:reelslab|lumreels)-csp="1">[\s\S]*?<\/script>\s*/gi;
 
 /**
  * Chèn thẻ CSP vào đầu tài liệu (ngay sau <!doctype>, trước mọi thẻ khác, kể cả script đặt trước <head>).
@@ -284,7 +289,7 @@ export function offlineEnv(on = true) {
 
 /** Mã thoát khi vi phạm jail (preview.mjs / render.mjs bắt lỗi này và process.exit(2)). */
 export class JailError extends Error {
-  constructor(msg) { super(msg); this.code = 'LUMREELS_JAIL'; }
+  constructor(msg) { super(msg); this.code = 'REELSLAB_JAIL'; }
 }
 function real(p) {
   // file chưa có (vd -o preview.jpg lần đầu): realpath thư mục cha gần nhất có thật + phần còn lại
@@ -302,9 +307,9 @@ function inside(child, parent) {
   const rel = path.relative(parent, child);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
-/** Có LUMREELS_JAIL: mọi đường dẫn (thư mục cảnh, file ra) phải nằm trong jail sau realpath. Sai → JailError. */
+/** Có REELSLAB_JAIL / LUMREELS_JAIL: mọi đường dẫn (thư mục cảnh, file ra) phải nằm trong jail sau realpath. Sai → JailError. */
 export function assertJail(paths, env = process.env) {
-  const jail = env.LUMREELS_JAIL;
+  const jail = jailDir(env);
   if (!jail) return;
   const j = real(jail);
   for (const p of paths.filter(Boolean)) {

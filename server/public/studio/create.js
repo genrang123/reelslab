@@ -19,7 +19,7 @@ function show(which) {
   tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === which)));
   $('main.layout').hidden = which !== 'tpl';
   $('#editTab').hidden = which !== 'edit';
-  try { localStorage.setItem('lumreels.tab', which); } catch { /* bỏ qua */ }
+  ls.setRaw('reelslab.tab', which);
   if (which === 'edit' && !S.opts && !S.noServer) init();
   if (which === 'edit' && location.hash !== '#edit' && !/^#\/edit\//.test(location.hash)) history.replaceState(null, '', '#edit');
   if (which === 'tpl' && location.hash === '#edit') history.replaceState(null, '', location.pathname + location.search);
@@ -32,7 +32,7 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('hashchange', () => { if (location.hash === '#edit') show('edit'); });
 // đóng Studio → về màn tạo mới, tải lại danh sách (có thể vừa xuất bản mới)
-window.addEventListener('lumreels:studio', (e) => { if (!e.detail.open && !/^#reel\//.test(location.hash)) { show('edit'); if (S.opts) loadList(); } });
+window.addEventListener('reelslab:studio', (e) => { if (!e.detail.open && !/^#reel\//.test(location.hash)) { show('edit'); if (S.opts) loadList(); } });
 
 // ---- nạp ----
 async function init() {
@@ -42,7 +42,7 @@ async function init() {
     $('#edSetup').hidden = false; $('#edSetupText').textContent = t('ed.setupText'); $('#edSetupCmd').textContent = o.setup;
     fetch('/api/edit-setup').then((r) => r.json()).then((st) => { if (st.running) watchInstall(); }).catch(() => {});
   } else $('#edSetup').hidden = true;
-  S.style = ls.get('lumreels.cr.style') || o.styles[0]?.id || null;
+  S.style = ls.get('reelslab.cr.style') || o.styles[0]?.id || null;
   if (!styleById(S.style)) S.style = o.styles[0]?.id || null;
   renderStyles(); renderMusic(); renderNames(); renderLen(); renderRatio(); renderClip(); setStep(1); loadList();
 }
@@ -88,7 +88,7 @@ function renderStyles() {
 }
 function renderStyleDesc() { const s = styleById(S.style); $('#edStyleDesc').textContent = s ? styleSummary(s) : ''; }
 function pickStyle(b, focus) {
-  S.style = b.dataset.id; ls.set('lumreels.cr.style', S.style);
+  S.style = b.dataset.id; ls.set('reelslab.cr.style', S.style);
   $$('#edStyles .sty').forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.classList.toggle('on', on); x.tabIndex = on ? 0 : -1; });
   renderStyleDesc(); refreshFoot();
   const s = styleById(S.style); if (s?.target && S.target == null) renderLen();
@@ -103,7 +103,7 @@ $('#edStyles').addEventListener('keydown', (e) => {
   if (step) { e.preventDefault(); pickStyle(list[(i + step + list.length) % list.length], true); }
   else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pickStyle(e.key === 'Home' ? list[0] : list[list.length - 1], true); }
 });
-window.addEventListener('lumreels:packs', async () => {
+window.addEventListener('reelslab:packs', async () => {
   if (!S.opts) return;
   try {
     const o = await fetch('/api/edit-options').then((r) => r.json());
@@ -137,7 +137,7 @@ $('#edMusicFile').addEventListener('change', (e) => { const f = e.target.files[0
 
 // ---- khung hình (tỉ lệ bản ra): 9:16 · 16:9 · 4:3 · 3:4 — clip ngang + 16:9 thì giữ nguyên khung, không cắt ----
 const RATIO_DIMS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '4:3': [1440, 1080], '3:4': [1080, 1440] };
-S.ratio = RATIO_DIMS[ls.get('lumreels.cr.ratio')] ? ls.get('lumreels.cr.ratio') : '9:16';
+S.ratio = RATIO_DIMS[ls.get('reelslab.cr.ratio')] ? ls.get('reelslab.cr.ratio') : '9:16';
 function renderRatio(focus) {
   $$('#crRatio .ratio').forEach((b) => { const on = b.dataset.ratio === S.ratio; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
   const [w, h] = RATIO_DIMS[S.ratio];
@@ -148,7 +148,7 @@ function renderRatio(focus) {
   $('#crRatioHint').textContent = same ? t('cr.ratioSame') : t('cr.ratioHint.' + S.ratio.replace(':', 'x'));
   refreshFoot();
 }
-function setRatio(r, focus) { if (!RATIO_DIMS[r]) return; S.ratio = r; ls.set('lumreels.cr.ratio', r); renderRatio(focus); }
+function setRatio(r, focus) { if (!RATIO_DIMS[r]) return; S.ratio = r; ls.set('reelslab.cr.ratio', r); renderRatio(focus); }
 $('#crRatio').addEventListener('click', (e) => { const b = e.target.closest('.ratio'); if (b) setRatio(b.dataset.ratio); });
 $('#crRatio').addEventListener('keydown', (e) => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
@@ -191,13 +191,13 @@ function addNames(v) {
   for (const n of String(v).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)) if (!S.names.includes(n) && S.names.length < 40) S.names.push(n.slice(0, 60));
   saveNames(); renderNames();
 }
-const saveNames = () => ls.set('lumreels.cr.names', S.names);
+const saveNames = () => ls.set('reelslab.cr.names', S.names);
 $('#edNames').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addNames(e.target.value); e.target.value = ''; }
   else if (e.key === 'Escape') { e.target.value = ''; e.target.hidden = true; }
 });
 $('#edNames').addEventListener('blur', (e) => { if (e.target.value.trim()) addNames(e.target.value); e.target.value = ''; e.target.hidden = true; });
-S.names = (ls.get('lumreels.cr.names', []) || []).filter((x) => typeof x === 'string').slice(0, 40);
+S.names = (ls.get('reelslab.cr.names', []) || []).filter((x) => typeof x === 'string').slice(0, 40);
 
 // ---- clip ----
 const drop = $('#edDrop');
@@ -408,7 +408,7 @@ $('#edInstall').addEventListener('click', async () => {
 });
 
 // ---- đổi VI/EN: vẽ lại phần JS sinh ----
-window.addEventListener('lumreels:lang', () => {
+window.addEventListener('reelslab:lang', () => {
   if (S.noServer) $('#edSetupText').textContent = t('ed.noServer');
   else if (S.opts && !S.opts.ready) $('#edSetupText').textContent = t('ed.setupText');
   if (lastInstall) paintInstall(lastInstall);
@@ -420,7 +420,6 @@ window.addEventListener('lumreels:lang', () => {
 renderClip(); renderNames();
 
 // mở lại tab đã chọn lần trước; #/edit/<id> (Studio) cũng thuộc tab Edit
-let saved = 'tpl';
-try { saved = localStorage.getItem('lumreels.tab') || 'tpl'; } catch { /* bỏ qua */ }
+let saved = ls.getRaw('reelslab.tab') || 'tpl';
 if (location.hash === '#edit' || /^#\/edit\//.test(location.hash)) saved = 'edit';
 show(saved);

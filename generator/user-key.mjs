@@ -1,16 +1,21 @@
-// Khoá Anthropic người dùng nhập trong app (màn "Kiểm tra máy"), lưu ngoài repo: <LUMREELS_HOME|~/.lumreels>/credentials.json.
+// Khoá Anthropic người dùng nhập trong app (màn "Kiểm tra máy"), lưu ngoài repo: <REELSLAB_HOME|~/.reelslab>/credentials.json
+// (tương thích ngược: đọc dự phòng <LUMREELS_HOME|~/.lumreels>/credentials.json, ưu tiên khoá mới).
 // Thứ tự ưu tiên (config.mjs áp lúc khởi động và mỗi lần lưu/xoá):
 //   1. khoá nhập trong app (file này)  2. biến môi trường ANTHROPIC_API_KEY của tiến trình  3. ANTHROPIC_API_KEY trong .env ở gốc repo
 // KHÔNG BAO GIỜ ghi khoá ra log/response: ra ngoài chỉ có 4 ký tự cuối (keyHint).
 // File: POSIX chmod 600; Windows icacls bỏ quyền kế thừa, chỉ cấp cho người dùng hiện tại (+ SYSTEM).
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { userHome, legacyUserHome } from '../engine/brand.mjs';
 
-export const userHome = () => path.resolve(process.env.LUMREELS_HOME || path.join(os.homedir(), '.lumreels'));
+export { userHome };
 export const credFile = () => path.join(userHome(), 'credentials.json');
+const legacyCredFile = () => {
+  const h = legacyUserHome();
+  return h ? path.join(h, 'credentials.json') : null;
+};
 
 /** Khoá trông hợp lệ về hình thức (không gọi mạng): 20–300 ký tự, không khoảng trắng, không ký tự điều khiển. */
 export function keyShapeOk(k) {
@@ -20,8 +25,17 @@ export function keyShapeOk(k) {
 export const keyHint = (k) => (k ? '…' + String(k).slice(-4) : null);
 const fp = (k) => crypto.createHash('sha256').update(String(k)).digest('hex').slice(0, 16);
 
-function readCred() {
-  try { return JSON.parse(fs.readFileSync(credFile(), 'utf8')) || {}; } catch { return {}; }
+function readCredFile(file) {
+  if (!file) return {};
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch { return {}; }
+}
+function readCred() { return readCredFile(credFile()); }
+function activeCredFile() {
+  const primary = credFile();
+  if (keyShapeOk(readCredFile(primary).anthropicApiKey)) return primary;
+  const legacy = legacyCredFile();
+  if (legacy && keyShapeOk(readCredFile(legacy).anthropicApiKey)) return legacy;
+  return primary;
 }
 
 /** Siết quyền file chỉ chủ sở hữu đọc/ghi. Trả true nếu làm được. */
@@ -35,7 +49,7 @@ function restrict(file) {
 
 /** File khoá có đang chỉ người dùng đọc được không: true | false | null (không có file / không kiểm được). */
 export function credFileRestricted() {
-  const file = credFile();
+  const file = activeCredFile();
   if (!fs.existsSync(file)) return null;
   if (process.platform !== 'win32') { try { return (fs.statSync(file).mode & 0o077) === 0; } catch { return null; } }
   const r = spawnSync('icacls', [file], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
@@ -46,10 +60,13 @@ export function credFileRestricted() {
   return true;
 }
 
-/** Khoá đã lưu trong app, hoặc null. */
+/** Khoá đã lưu trong app (ưu tiên ~/.reelslab, rơi về ~/.lumreels), hoặc null. */
 export function readUserKey() {
   const k = readCred().anthropicApiKey;
-  return keyShapeOk(k) ? k : null;
+  if (keyShapeOk(k)) return k;
+  const legacy = legacyCredFile();
+  const lk = legacy ? readCredFile(legacy).anthropicApiKey : null;
+  return keyShapeOk(lk) ? lk : null;
 }
 
 /** Lưu khoá (ghi đè). Trả { hint, restricted }. */
@@ -67,15 +84,21 @@ export function saveUserKey(key) {
   return { hint: keyHint(k), restricted };
 }
 
-/** Xoá khoá đã lưu trong app (giữ các mục khác của credentials.json nếu có). */
-export function removeUserKey() {
-  const file = credFile();
-  const data = readCred();
+function removeKeyFromFile(file) {
+  if (!file) return false;
+  const data = readCredFile(file);
   if (!('anthropicApiKey' in data)) return false;
   delete data.anthropicApiKey; delete data.savedAt;
   if (Object.keys(data).length) { fs.writeFileSync(file, JSON.stringify(data, null, 2), { mode: 0o600 }); restrict(file); }
   else fs.rmSync(file, { force: true });
   return true;
+}
+
+/** Xoá khoá đã lưu trong app (giữ các mục khác của credentials.json nếu có; xoá cả bản cũ nếu tồn tại). */
+export function removeUserKey() {
+  const a = removeKeyFromFile(credFile());
+  const b = removeKeyFromFile(legacyCredFile());
+  return a || b;
 }
 
 // ---- kiểm khoá bằng API rẻ nhất: GET /v1/models?limit=1 (không tốn token) ----

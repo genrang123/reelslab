@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cắt 1 khung keyframe làm ảnh đại diện mẫu trong lưới UI (360×640 webp):
 //   mẫu gốc "106"            → templates/thumbs/106.webp (có trong repo)
-//   mẫu tự tạo "local.x/slug" → ~/.lumreels/packs/local.x/thumbs/template-slug.webp (ghi luôn thumb:true vào pack.json)
+//   mẫu tự tạo "local.x/slug" → ~/.reelslab/packs/local.x/thumbs/template-slug.webp (ghi luôn thumb:true vào pack.json)
 //   mẫu gói cộng đồng: từ chối (ảnh đi theo gói, không sửa gói của người khác)
 //   node scripts/make-thumbs.mjs <mã mẫu> <jobId | file.mp4> [--at 5.5] [--force] [-o file.webp]
 //   vd: node scripts/make-thumbs.mjs 106 261128071500-106-ab12      (lấy jobs/<jobId>/out.mp4)
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, probe, run } from '../engine/lib.mjs';
-import { resolveTemplate, parsePackRef, packDir, readPackManifest, TEMPLATES_DIR } from '../packs/registry.mjs';
+import { resolveTemplate, parsePackRef, itemPackDir, TEMPLATES_DIR } from '../packs/registry.mjs';
 import { lintWebp } from '../packs/lint.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -38,8 +38,9 @@ if (!/\.mp4$/i.test(src)) {
 }
 if (!fs.existsSync(mp4)) { console.error(`Không thấy ${mp4} (render job trước: node cli.mjs render <jobId>)`); process.exit(1); }
 
+const localDir = packRef ? itemPackDir(packRef.packId, 'template', packRef.slug) : null;
 const out = typeof opt.o === 'string' ? path.resolve(opt.o)
-  : packRef ? path.join(packDir(packRef.packId), 'thumbs', `template-${packRef.slug}.webp`) : path.join(OUT_DIR, `${id}.webp`);
+  : localDir ? path.join(localDir, 'thumbs', `template-${packRef.slug}.webp`) : path.join(OUT_DIR, `${id}.webp`);
 if (fs.existsSync(out) && !opt.force) { console.error(`${out} đã có. Thêm --force để ghi đè.`); process.exit(1); }
 
 const dur = Number((await probe(mp4))?.format?.duration) || 0;
@@ -54,8 +55,9 @@ if (r.code !== 0 || !fs.existsSync(out)) { console.error('ffmpeg lỗi:\n' + r.o
 if (packRef && typeof opt.o !== 'string') {
   const bad = lintWebp(fs.readFileSync(out)).errors;
   if (bad.length) { fs.rmSync(out, { force: true }); console.error('ảnh không qua kiểm: ' + bad[0]); process.exit(1); }
-  const man = readPackManifest(packRef.packId);
+  const manFile = path.join(localDir, 'pack.json');
+  const man = JSON.parse(fs.readFileSync(manFile, 'utf8'));
   const items = man.items.map((x) => (x.kind === 'template' && x.slug === packRef.slug ? { ...x, thumb: true } : x));
-  fs.writeFileSync(path.join(packDir(packRef.packId), 'pack.json'), JSON.stringify({ ...man, items }, null, 2));
+  fs.writeFileSync(manFile, JSON.stringify({ ...man, items }, null, 2));
 }
 console.log(`${path.relative(ROOT, out)} (${Math.round(fs.statSync(out).size / 1024)} KB, khung ${at}s của ${path.relative(ROOT, mp4)})`);

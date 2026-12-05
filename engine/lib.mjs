@@ -5,6 +5,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stripSecrets } from './sandbox.mjs';
+import { brandEnv, mirrorEnvForChild } from './brand.mjs';
 
 export const ENGINE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.dirname(ENGINE);
@@ -13,9 +14,9 @@ const HF_BIN = path.join(ROOT, 'node_modules', 'hyperframes', 'bin', 'hyperframe
 // Không telemetry, không tự kiểm tra cập nhật lúc render.
 // Khoá render toàn máy của HyperFrames (HYPERFRAMES_RENDER_LOCK) bị kẹt trên Windows khi nhiều tiến trình chạy cùng lúc
 // (2026-11-27: 14 tiến trình snapshot chờ mãi, thư mục khoá trống) → tắt nó, thay bằng hàng chờ riêng (acquireSlot) giới hạn
-// số HyperFrames chạy song song (LUMREELS_HF_SLOTS, mặc định 3).
+// số HyperFrames chạy song song (REELSLAB_HF_SLOTS, mặc định 3).
 export function hfEnv() {
-  const env = stripSecrets(process.env); // HyperFrames không cần khoá nào (L2)
+  const env = mirrorEnvForChild(stripSecrets(process.env)); // HyperFrames không cần khoá nào (L2)
   return {
     ...env,
     HYPERFRAMES_NO_TELEMETRY: '1',
@@ -27,10 +28,10 @@ export function hfEnv() {
 }
 export const HF_ENV = hfEnv();
 
-const SLOT_DIR = path.join(os.tmpdir(), 'lumreels-hf-slots');
+const SLOT_DIR = path.join(os.tmpdir(), 'reelslab-hf-slots');
 const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 /** Giành 1 chỗ chạy HyperFrames (dùng chung giữa mọi tiến trình trên máy). Trả hàm nhả chỗ. */
-export async function acquireSlot({ max = Number(process.env.LUMREELS_HF_SLOTS) || 3, onWait } = {}) {
+export async function acquireSlot({ max = Number(brandEnv('HF_SLOTS')) || 3, onWait } = {}) {
   fs.mkdirSync(SLOT_DIR, { recursive: true });
   let warned = false;
   for (;;) {
@@ -191,7 +192,7 @@ export async function runHF(args, { cwd, onLine, env, timeoutMs = hfTimeoutMs(sc
     return await new Promise((resolve) => {
       const p = spawn(process.execPath, [HF_BIN, ...args], { cwd, env: { ...hfEnv(), ...(env || {}) }, windowsHide: true });
       let out = '';
-      const timer = setTimeout(() => { out += `\n[lumreels] HyperFrames quá ${Math.round(timeoutMs / 1000)}s, dừng\n`; p.kill(); }, timeoutMs);
+      const timer = setTimeout(() => { out += `\n[reelslab] HyperFrames quá ${Math.round(timeoutMs / 1000)}s, dừng\n`; p.kill(); }, timeoutMs);
       const feed = (d) => {
         const s = d.toString();
         out += s;

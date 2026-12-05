@@ -51,12 +51,13 @@
 
   // Tỉ lệ khung: 9:16 (mặc định) · 16:9 · 4:3 · 3:4 — cùng bảng với engine/ratio.mjs
   const RATIO_DIMS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '4:3': [1440, 1080], '3:4': [1080, 1440] };
+  const S = window.ReelsLabStorage;
   let ratio = '9:16';
-  try { const r = localStorage.getItem('lumreels.ratio'); if (RATIO_DIMS[r]) ratio = r; } catch { /* bỏ qua */ }
+  { const r = S.getRaw('reelslab.ratio'); if (RATIO_DIMS[r]) ratio = r; }
   function setRatio(r, focus) {
     if (!RATIO_DIMS[r]) return;
     ratio = r;
-    try { localStorage.setItem('lumreels.ratio', r); } catch { /* bỏ qua */ }
+    S.setRaw('reelslab.ratio', r);
     document.querySelectorAll('.ratio[data-ratio]').forEach((b) => { const on = b.dataset.ratio === r; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
     paintRatio();
   }
@@ -80,11 +81,11 @@
   const VI_CHARS = /[ăâđêôơưạảãấầẩẫậắằẳẵặẹẻẽếềểễệỉĩịọỏõốồổỗộớờởỡợụủũứừửữựỳỵỷỹ]/i;
   const contentLang = () => { const s = $('#content').value; return VI_CHARS.test(s) ? 'vi' : /[a-z]{2}/i.test(s) ? 'en' : 'vi'; };
   let glang = 'auto';
-  try { const g = localStorage.getItem('lumreels.guidanceLang'); if (GLANGS.includes(g)) glang = g; } catch { /* bỏ qua */ }
+  { const g = S.getRaw('reelslab.guidanceLang'); if (GLANGS.includes(g)) glang = g; }
   function setGlang(g, focus) {
     if (!GLANGS.includes(g)) return;
     glang = g;
-    try { localStorage.setItem('lumreels.guidanceLang', g); } catch { /* bỏ qua */ }
+    S.setRaw('reelslab.guidanceLang', g);
     document.querySelectorAll('.glang[data-glang]').forEach((b) => { const on = b.dataset.glang === g; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
     paintGlang();
   }
@@ -146,12 +147,12 @@
     if (!u) { if (retry > 0) setTimeout(() => checkVersion(retry - 1), 8000); return; }
     const box = $('#update-banner');
     if (!box || !u.ok || !u.behind) return;
-    const key = 'lumreels-hide-update-' + (u.upstream || '') + '-' + u.behind;
-    try { if (localStorage.getItem(key)) return; } catch { /* bỏ qua */ }
+    const key = 'reelslab-hide-update-' + (u.upstream || '') + '-' + u.behind;
+    if (S.getRaw(key)) return;
     update = u;
     renderUpdate();
     box.hidden = false;
-    box.querySelector('.ub-close').onclick = () => { box.hidden = true; try { localStorage.setItem(key, '1'); } catch { /* bỏ qua */ } };
+    box.querySelector('.ub-close').onclick = () => { box.hidden = true; S.setRaw(key, '1'); };
   }
   setTimeout(checkVersion, 1500);
 
@@ -259,7 +260,7 @@
     renderGrid();
     renderPicked();
     paintGlang();
-    window.dispatchEvent(new Event('lumreels:picked'));
+    window.dispatchEvent(new Event('reelslab:picked'));
     updateWhen();
     updateGo();
   }
@@ -406,7 +407,7 @@
     if (!picks.length) return;
     btn.disabled = true; btn.classList.add('busy'); btn.querySelector('span').textContent = t('go.sending');
     const batch = picks.length > 1;
-    const common = { content: $('#content').value, durationS: durS(), aspect: ratio, mode: $('#mode').value, model: $('#model').value, runAt: runAtValue(), audio: window.LumAudio?.value(), guidanceLang: glang };
+    const common = { content: $('#content').value, durationS: durS(), aspect: ratio, mode: $('#mode').value, model: $('#model').value, runAt: runAtValue(), audio: window.ReelsLabAudio?.value(), guidanceLang: glang };
     try {
       const r = await fetch(batch ? '/api/jobs/batch' : '/api/jobs', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -544,7 +545,7 @@
   }
   document.querySelectorAll('.filters .chip').forEach((c) => c.addEventListener('click', () => setChip(c)));
   // packs-panel.js: cài/gỡ gói xong → tải lại lưới; "Xem trong lưới" → bật chip nguồn
-  window.addEventListener('lumreels:packs', (e) => {
+  window.addEventListener('reelslab:packs', (e) => {
     const show = e.detail?.show;
     if (show) { const c = document.querySelector(`.filters .chip[data-src="${show === 'local' ? 'local' : 'pack'}"]`); if (c) setChip(c); }
     const removed = e.detail?.removed;
@@ -608,7 +609,7 @@
     $('#modelHint').textContent = txt + t('model.agentNote');
   }
   $('#model').addEventListener('change', modelHint);
-  window.addEventListener('lumreels:picked', modelHint);
+  window.addEventListener('reelslab:picked', modelHint);
   modelHint();
   function loadConfig(first) {
     return fetch('/api/config').then((r) => r.json()).then((c) => {
@@ -622,10 +623,10 @@
   }
   loadConfig(true);
   // doctor-panel.js: khoá vừa lưu/xoá → bật/tắt lại ô "Claude API"; vừa tạo job "Video đầu tiên" → nạp lại danh sách
-  window.addEventListener('lumreels:config', () => loadConfig(false));
-  window.addEventListener('lumreels:jobs-reload', () => loadJobs());
+  window.addEventListener('reelslab:config', () => loadConfig(false));
+  window.addEventListener('reelslab:jobs-reload', () => loadJobs());
   // "Sửa nội dung trước" của thẻ Video đầu tiên: điền sẵn form (mẫu, nội dung, thời lượng, khung)
-  window.addEventListener('lumreels:prefill', (e) => {
+  window.addEventListener('reelslab:prefill', (e) => {
     const d = e.detail || {};
     if (multi) setMulti(false);
     if (d.templateId && !picks.some((x) => x.id === d.templateId)) pick(d.templateId);
@@ -637,7 +638,7 @@
   });
 
   // Đổi VI/EN: vẽ lại mọi chữ do JS sinh (chữ tĩnh trong HTML đã được i18n.js đổi).
-  window.addEventListener('lumreels:lang', () => {
+  window.addEventListener('reelslab:lang', () => {
     renderGrid();
     renderPicked();
     updateDur(); // gọi luôn updateGo
@@ -654,7 +655,7 @@
   });
 
   // learn-panel.js vừa lưu 1 mẫu "Của tôi" → nạp lại danh sách, lọc Của tôi, chọn luôn mẫu đó
-  window.addEventListener('lumreels:templates', async (e) => {
+  window.addEventListener('reelslab:templates', async (e) => {
     await loadTemplates();
     const ref = e.detail?.pick;
     if (!ref) return;

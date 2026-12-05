@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MCP server (stdio) cho LumReels: Claude Desktop / Claude Code / Codex CLI gọi trực tiếp.
+// MCP server (stdio) cho ReelsLab: Claude Desktop / Claude Code / Codex CLI gọi trực tiếp.
 // Dùng chung generator/jobs.mjs với CLI và REST — không nhân đôi logic.
 // stdout là kênh giao thức MCP: mọi log phải ra stderr.
 console.log = (...a) => console.error(...a);
@@ -22,7 +22,8 @@ import { listClones, cloneView, cloneDir } from '../engine/audio/voice-store.mjs
 import { createEdit, editView, editStyles, editReady, readEditJob, ID_RE as EDIT_ID_RE } from '../edit/jobs.mjs';
 import crypto from 'node:crypto';
 import { listTemplates, resolveTemplate, readGuidance, wrapUntrusted, listPacks } from '../packs/registry.mjs';
-import { readPack } from '../packs/pack.mjs';
+import { readPack, ENGINE_VERSION } from '../packs/pack.mjs';
+import { mirrorEnvForChild } from '../engine/brand.mjs';
 
 // Mã tham chiếu mẫu: gốc "009" (1–3 chữ số) hoặc mục gói "tac-gia.ten-goi/slug" (packs/registry.mjs).
 const TPL_REF = /^(?:\d{1,3}|[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z][a-z0-9-]{1,31})$/;
@@ -51,7 +52,7 @@ function jobSummary(j) {
 }
 /** Chạy `node cli.mjs <args>` ở tiến trình TÁCH RIÊNG: client MCP đóng thì render vẫn chạy tiếp. */
 function spawnDetached(args) {
-  const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), ...args], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: process.env });
+  const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), ...args], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: mirrorEnvForChild(process.env) });
   p.unref();
 }
 /** Chờ job rời các trạng thái đang chạy, tối đa ms. Trả job (có thể vẫn đang chạy nếu quá giờ). */
@@ -67,7 +68,7 @@ async function waitJob(id, ms, startStatus) {
 }
 
 const previews = new Map(); // jobId → Promise preview đang chạy
-const server = new McpServer({ name: 'lumreels', version: '0.2.0' });
+const server = new McpServer({ name: 'reelslab', version: ENGINE_VERSION || '0.3.0' });
 
 server.registerTool('list_templates', {
   title: 'Danh sách mẫu video',
@@ -364,7 +365,7 @@ server.registerTool('edit_video', {
       } else musicFile = music;
     }
     const job = await createEdit({ video, style, ratio, music: musicFile, content: notes, names, draft, target });
-    const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), 'edit-run', job.id], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: process.env });
+    const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), 'edit-run', job.id], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: mirrorEnvForChild(process.env) });
     p.unref();
     return { content: [json({ ...editSummary(job.id), note: 'Đang dựng ở tiến trình nền. Gọi get_edit sau 1–2 phút.' })] };
   } catch (e) { return fail(e.message); }
@@ -383,7 +384,7 @@ server.registerTool('revise_edit', {
     // lời sửa qua file, không qua argv (lời bắt đầu bằng '--' sẽ bị hiểu thành cờ)
     const reqFile = path.join(ROOT, 'edits', editId, 'revise-request.txt');
     fs.writeFileSync(reqFile, instruction);
-    const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), 'edit-revise', editId, '--file', reqFile], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: process.env });
+    const p = spawn(process.execPath, [path.join(ROOT, 'cli.mjs'), 'edit-revise', editId, '--file', reqFile], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true, env: mirrorEnvForChild(process.env) });
     p.unref();
     await new Promise((r) => setTimeout(r, 1500));
     return { content: [json({ ...editSummary(editId), note: 'Đang sửa + render lại ở tiến trình nền. Gọi get_edit sau 1–2 phút.' })] };
@@ -406,4 +407,4 @@ server.registerTool('get_edit', {
 });
 
 await server.connect(new StdioServerTransport());
-console.error('[lumreels mcp] sẵn sàng (stdio)');
+console.error('[reelslab mcp] sẵn sàng (stdio)');

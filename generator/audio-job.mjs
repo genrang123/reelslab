@@ -85,7 +85,7 @@ async function viaApi(prompt) {
 }
 async function viaClaude(prompt) {
   const { spawnClaude } = await import('./claude.mjs');
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-voice-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-voice-'));
   const args = ['-p', '--output-format', 'json', '--permission-mode', 'default', '--tools', '', '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence', '--max-turns', '2'];
   return new Promise((resolve, reject) => {
     const p = spawnClaude(args, { cwd, windowsHide: true, env: (({ ANTHROPIC_API_KEY, ...e }) => e)(process.env) });

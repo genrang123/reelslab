@@ -1,7 +1,7 @@
 // Gói mẫu .lumpack: hộp "Nhập gói" (chọn file → xem trước → Cài) và trang "Gói của tôi" (xem, gỡ, xuất).
 // API: packs/http.mjs. L9: MỌI chữ lấy từ gói (tên, tác giả, liên hệ, mô tả, guidance) chỉ đi vào textContent;
 // không innerHTML, không href/src/style lấy từ gói (ảnh do server ghép từ id/slug đã kiểm).
-// Báo cho app.js / edit-panel.js bằng sự kiện window 'lumreels:packs' {detail:{show?, removed?}}.
+// Báo cho app.js / create.js bằng sự kiện window 'reelslab:packs' {detail:{show?, removed?}}.
 (() => {
   const I = window.I18N;
   const t = (k, v) => I.t(k, v);
@@ -21,7 +21,7 @@
   const KINDS = ['template', 'edit-style'];
   const kindLabel = (k) => t('kind.' + (KINDS.includes(k) ? k : 'template'));
   const PROV = ['original', 'own-video', 'style-study'];
-  const notify = (detail = {}) => window.dispatchEvent(new CustomEvent('lumreels:packs', { detail }));
+  const notify = (detail = {}) => window.dispatchEvent(new CustomEvent('reelslab:packs', { detail }));
 
   /** Chữ guidance có tô vàng các từ cần đọc kỹ (mark), dựng bằng nút chữ — không bao giờ phân tích như HTML. */
   function markedText(text, words) {
@@ -401,10 +401,10 @@
     if (e.target.closest?.('[data-pack-import]')) { e.preventDefault(); openImport(); }
     else if (e.target.closest?.('[data-packs-open]')) { e.preventDefault(); openMine(); }
   });
-  window.addEventListener('lumreels:lang', () => {
+  window.addEventListener('reelslab:lang', () => {
     if (imp.dlg?.open) renderImport();
     if (mine.dlg?.open) renderMine();
     for (const d of [imp.dlg, mine.dlg]) if (d) I.apply(d);
   });
-  window.LumPacks = { openImport, openMine };
+  window.ReelsLabPacks = { openImport, openMine };
 })();

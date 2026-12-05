@@ -1,6 +1,6 @@
 // Khối "Âm thanh": (1) trong form dựng — chọn nhạc nền, giọng đọc, tiếng động (có nút nghe thử);
 // (2) trong mỗi video đã dựng — đổi nhạc/giọng/tiếng động rồi trộn bản tiếng mới (không dựng lại hình), xem/tải các bản.
-// Tự chứa: tự nạp CSS, tự gắn vào #audioPanel và các thẻ .job trong #jobs. app.js chỉ đọc window.LumAudio.value().
+// Tự chứa: tự nạp CSS, tự gắn vào #audioPanel và các thẻ .job trong #jobs. app.js chỉ đọc window.ReelsLabAudio.value().
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@
     attachVoices();
   }
   function attachVoices() {
-    const vc = window.LumVoices?.el;
+    const vc = window.ReelsLabVoices?.el;
     if (!mount || !vc) return;
     const row = $('[data-ap="voice"]', mount)?.closest('.ap-row');
     if (row) row.after(vc);
@@ -118,7 +118,7 @@
     optsP.then(() => renderMount({ music: 'auto', voice: 'auto', sfx: true }));
     wirePreview(mount);
   }
-  window.LumAudio = {
+  window.ReelsLabAudio = {
     /** Giá trị cho POST /api/jobs: { music, voice, sfx }. */
     value: () => (mount && $('[data-ap="music"]', mount) ? readControls(mount) : undefined),
     /** Tải lại danh sách giọng (sau khi thêm/xoá/đổi tên giọng nhân bản). selectVoice: chọn luôn giọng này. */
@@ -205,7 +205,7 @@
   }
 
   // Đổi VI/EN: vẽ lại khối âm thanh, giữ lựa chọn đang chọn.
-  window.addEventListener('lumreels:lang', () => {
+  window.addEventListener('reelslab:lang', () => {
     if (mount) {
       const title = `<div class="ap-title">${esc(t('ap.title'))}</div>`;
       if ($('[data-ap="music"]', mount)) renderMount(readControls(mount)); else mount.innerHTML = title + `<div class="hint">${esc(t('ap.loadingOpts'))}</div>`;

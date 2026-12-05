@@ -1,15 +1,17 @@
-// Môi trường Python riêng của LumReels Edit: đường dẫn venv, biến môi trường khi gọi Python,
-// và hàm chạy `lumedit` (CLI Python) theo giao thức dòng: "@progress {...}" và dòng cuối "@result {...}".
+// Môi trường Python riêng của ReelsLab Edit: đường dẫn venv, biến môi trường khi gọi Python,
+// và hàm chạy CLI Python (`edit/py/lumedit.py`) theo giao thức dòng: "@progress {...}" và dòng cuối "@result {...}".
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { mirrorEnvForChild } from '../engine/brand.mjs';
 
 export const EDIT = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.dirname(EDIT);
 export const PACK = path.join(EDIT, 'askeditor'); // mã AskEditor đã chép vào (MIT)
 export const VENV = path.join(EDIT, '.venv');
-export const LUMEDIT = path.join(EDIT, 'py', 'lumedit.py');
+export const EDIT_CLI = path.join(EDIT, 'py', 'lumedit.py');
+export const LUMEDIT = EDIT_CLI;
 export const WHISPER_MODEL = process.env.LUMEDIT_WHISPER || 'large-v3';
 
 /** Python trong venv riêng (không bao giờ là Python hệ thống). */
@@ -54,7 +56,7 @@ function cudaLibDirs() {
 
 /** Biến môi trường cho mọi tiến trình Python của Edit. */
 export function pyEnv(extra = {}) {
-  const env = { ...process.env };
+  const env = mirrorEnvForChild(process.env);
   delete env.ANTHROPIC_API_KEY;
   const libs = cudaLibDirs();
   return {
@@ -78,12 +80,12 @@ export function pyEnv(extra = {}) {
  * Chạy `python -X utf8 edit/py/lumedit.py <args>`. onProgress nhận object của mỗi dòng "@progress". env: biến thêm (vd FX_VCODEC_ARGS).
  * Trả {ok, result, code, log}. result = JSON của dòng "@result" cuối cùng.
  */
-export function runLumedit(args, { onProgress, onLine, env = {}, timeoutMs = 3 * 60 * 60 * 1000 } = {}) {
+export function runEditCli(args, { onProgress, onLine, env = {}, timeoutMs = 3 * 60 * 60 * 1000 } = {}) {
   return new Promise((resolve) => {
     if (!venvReady()) return resolve({ ok: false, code: 3, error: 'Chưa cài môi trường Edit: chạy node edit/setup.mjs', log: '' });
-    const p = spawn(venvPython(), ['-X', 'utf8', LUMEDIT, ...args], { cwd: PACK, env: pyEnv(env), windowsHide: true });
+    const p = spawn(venvPython(), ['-X', 'utf8', EDIT_CLI, ...args], { cwd: PACK, env: pyEnv(env), windowsHide: true });
     let log = ''; let buf = ''; let result = null;
-    const timer = setTimeout(() => { log += '\n[lumedit] quá thời gian, dừng\n'; p.kill(); }, timeoutMs);
+    const timer = setTimeout(() => { log += '\n[reelslab-edit] quá thời gian, dừng\n'; p.kill(); }, timeoutMs);
     const feed = (d) => {
       const s = d.toString();
       log += s; buf += s;

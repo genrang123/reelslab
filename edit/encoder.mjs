@@ -1,16 +1,17 @@
 // Chọn bộ mã hoá H.264 cho phần Edit: có NVENC (card NVIDIA, ffmpeg có h264_nvenc) thì dùng GPU, không thì libx264.
-// LUMREELS_ENCODER=cpu|gpu|auto (mặc định auto). gpu mà máy không chạy được NVENC → vẫn quay về libx264 (có ghi lý do).
+// REELSLAB_ENCODER=cpu|gpu|auto (mặc định auto; tương thích LUMREELS_ENCODER). gpu mà máy không chạy được NVENC → vẫn quay về libx264 (có ghi lý do).
 // Thử thật 1 lần mỗi tiến trình (mã hoá 8 khung 1080×1920), vì ffmpeg có h264_nvenc chưa chắc driver/card chạy được.
 // Chất lượng: x264 CRF q ↔ NVENC VBR cq (q + 5), preset p6 (proxy p4), AQ không gian + thời gian, 3 B-frame làm tham chiếu.
 // Đo trên bản ra 32 s 1080×1920 (so với bản lossless): x264 CRF 18 medium VMAF 90,48 / 18,0 MB / 6,3 s;
 // NVENC cq 19 90,74 / 42,8 MB (gấp 2,4 lần cỡ) · cq 21 90,62 / 33,2 MB · cq 23 (p6) 90,51 / 26,2 MB / 5,4 s · cq 25 90,17 / 21,3 MB
 // → cq = CRF + 5: cùng VMAF với x264 CRF 18, file to hơn ~45%. Lợi chính của NVENC là để CPU cho việc khác (vẽ khung, Chrome).
 import { run } from '../engine/lib.mjs';
+import { brandEnv } from '../engine/brand.mjs';
 
 let probed = null; // Promise<{gpu: boolean, why: string}>
 
 export const encoderMode = () => {
-  const m = String(process.env.LUMREELS_ENCODER || 'auto').trim().toLowerCase();
+  const m = String(brandEnv('ENCODER') || 'auto').trim().toLowerCase();
   return ['cpu', 'gpu', 'auto'].includes(m) ? m : 'auto';
 };
 
@@ -30,9 +31,9 @@ export function probeNvenc() {
 /** Bộ mã hoá nên dùng: {kind: 'gpu'|'cpu', why}. */
 export async function pickEncoder() {
   const mode = encoderMode();
-  if (mode === 'cpu') return { kind: 'cpu', why: 'LUMREELS_ENCODER=cpu' };
+  if (mode === 'cpu') return { kind: 'cpu', why: 'REELSLAB_ENCODER=cpu' };
   const p = await probeNvenc();
-  if (p.gpu) return { kind: 'gpu', why: mode === 'gpu' ? 'LUMREELS_ENCODER=gpu' : p.why };
+  if (p.gpu) return { kind: 'gpu', why: mode === 'gpu' ? 'REELSLAB_ENCODER=gpu' : p.why };
   return { kind: 'cpu', why: p.why + (mode === 'gpu' ? ' (đã đặt gpu, quay về libx264)' : '') };
 }
 

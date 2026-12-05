@@ -131,7 +131,7 @@ function viaClaude(prompt) {
   ];
   if (process.env.REWRITE_CLAUDE_MODEL) args.push('--model', process.env.REWRITE_CLAUDE_MODEL);
   // Thư mục trống riêng: không đọc CLAUDE.md / cấu hình dự án nào.
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lumreels-rewrite-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'reelslab-rewrite-'));
   return new Promise((resolve, reject) => {
     const p = spawnClaude(args, { cwd, windowsHide: true, env: (({ ANTHROPIC_API_KEY, ...e }) => e)(process.env) });
     let out = ''; let err = '';

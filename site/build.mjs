@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dựng site tĩnh LumReels: site/src → site/dist.
+// Dựng site tĩnh ReelsLab: site/src → site/dist.
 //   node site/build.mjs            (tăng dần: video đã nén mà nguồn không đổi thì bỏ qua)
 //   node site/build.mjs --force    (nén lại tất cả)
 // Chỉ đọc tests/lumfin/, jobs/, templates/catalog.json + guidance/. Chỉ ghi trong site/.
@@ -20,7 +20,8 @@ const GUIDANCE = path.join(ROOT, 'templates', 'guidance');
 const JOBS = path.join(ROOT, 'jobs');
 
 const SITE_URL = 'https://reels.lumtek.net';
-const GITHUB = 'https://github.com/lumtekvn/lumreels';
+const GITHUB_REPO = 'genrang123/reelslab';
+const GITHUB = `https://github.com/${GITHUB_REPO}`;
 const MIN_SCORE = 6;
 const MAX_BYTES = 1.5 * 1024 * 1024;
 const ENC_VERSION = 'v1-720x1280-crf28';
@@ -202,7 +203,7 @@ function render(items, featured) {
   const count = (k) => items.filter((it) => it.group === k).length;
   const techCount = (k) => items.filter((it) => it.tech.includes(k)).length;
   const vars = {
-    SITE_URL, GITHUB,
+    SITE_URL, GITHUB, GITHUB_REPO,
     COUNT: String(items.length),
     COUNT_FACELESS: String(count('faceless')),
     COUNT_ADS: String(count('ads')),
