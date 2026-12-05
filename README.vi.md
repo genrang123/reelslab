@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://reels.lumtek.net"><img src="docs/img/readme/banner.jpg" alt="ReelsLab: gõ nội dung, chọn 1 mẫu phong cách, AI viết cảnh bằng code và xuất video dọc 9:16" width="100%"></a>
+  <a href="templates/README.md"><img src="docs/img/readme/banner.jpg" alt="ReelsLab: gõ nội dung, chọn 1 mẫu phong cách, AI viết cảnh bằng code và xuất video dọc 9:16" width="100%"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Tiếng Việt</b></p>
 
 <p align="center">
-  <a href="https://reels.lumtek.net"><img alt="Xem các mẫu" src="https://img.shields.io/badge/xem_m%E1%BA%ABu-reels.lumtek.net-ff4f6d?style=for-the-badge"></a>
+  <a href="templates/README.md"><img alt="Xem thư viện 143 mẫu" src="https://img.shields.io/badge/xem_m%E1%BA%ABu-th%C6%B0_vi%E1%BB%87n_%28143%29-ff4f6d?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-a46bff?style=for-the-badge"></a>
   <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-3c873a?style=for-the-badge&logo=node.js&logoColor=white">
   <img alt="MCP" src="https://img.shields.io/badge/MCP-s%E1%BA%B5n_s%C3%A0ng-111?style=for-the-badge">
@@ -39,8 +39,8 @@
 ## Thư viện mẫu
 
 <p align="center">
-  <a href="https://reels.lumtek.net"><img src="docs/img/readme/mau.jpg" alt="Lưới mẫu phong cách của ReelsLab" width="100%"></a>
-  <br><sub>Mẫu nào cũng đã dựng thử bằng chính ReelsLab. Bấm để xem video có tiếng trên <a href="https://reels.lumtek.net">reels.lumtek.net</a>.</sub>
+  <a href="templates/README.md"><img src="docs/img/readme/mau.jpg" alt="Lưới mẫu phong cách của ReelsLab" width="100%"></a>
+  <br><sub>Mẫu nào cũng đã dựng thử bằng chính ReelsLab. Bấm để xem toàn bộ 143 mẫu kèm ảnh xem trước và tài liệu hướng dẫn EN/VI tại <a href="templates/README.md">templates/README.md</a>.</sub>
 </p>
 
 ## Cài đặt

@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://reels.lumtek.net"><img src="docs/img/readme/banner-en.jpg" alt="ReelsLab: type your content, pick a style, AI codes the scene and renders a 9:16 video" width="100%"></a>
+  <a href="templates/README.md"><img src="docs/img/readme/banner-en.jpg" alt="ReelsLab: type your content, pick a style, AI codes the scene and renders a 9:16 video" width="100%"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 <p align="center">
-  <a href="https://reels.lumtek.net"><img alt="Browse the styles" src="https://img.shields.io/badge/browse_styles-reels.lumtek.net-ff4f6d?style=for-the-badge"></a>
+  <a href="templates/README.md"><img alt="Browse the 143 styles in the gallery" src="https://img.shields.io/badge/browse_styles-gallery_%28143%29-ff4f6d?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-a46bff?style=for-the-badge"></a>
   <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-3c873a?style=for-the-badge&logo=node.js&logoColor=white">
   <img alt="MCP ready" src="https://img.shields.io/badge/MCP-ready-111?style=for-the-badge">
@@ -39,8 +39,8 @@
 ## Style library
 
 <p align="center">
-  <a href="https://reels.lumtek.net"><img src="docs/img/readme/mau.jpg" alt="Grid of ReelsLab styles" width="100%"></a>
-  <br><sub>Every style has been test-rendered with ReelsLab itself. Click to watch them with sound on <a href="https://reels.lumtek.net">reels.lumtek.net</a>.</sub>
+  <a href="templates/README.md"><img src="docs/img/readme/mau.jpg" alt="Grid of ReelsLab styles" width="100%"></a>
+  <br><sub>Every style has been test-rendered with ReelsLab itself. Click to browse all 143 styles with preview thumbnails and EN/VI guidance in <a href="templates/README.md">templates/README.md</a>.</sub>
 </p>
 
 ## Install
