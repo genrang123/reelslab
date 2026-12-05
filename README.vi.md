@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Tiếng Việt</b></p>
 
 <p align="center">
-  <a href="templates/README.md"><img alt="Xem thư viện 143 mẫu" src="https://img.shields.io/badge/xem_m%E1%BA%ABu-th%C6%B0_vi%E1%BB%87n_%28143%29-ff4f6d?style=for-the-badge"></a>
+  <a href="templates/README.md"><img alt="Xem thư viện 145 mẫu" src="https://img.shields.io/badge/xem_m%E1%BA%ABu-th%C6%B0_vi%E1%BB%87n_%28145%29-ff4f6d?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-a46bff?style=for-the-badge"></a>
   <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-3c873a?style=for-the-badge&logo=node.js&logoColor=white">
   <img alt="MCP" src="https://img.shields.io/badge/MCP-s%E1%BA%B5n_s%C3%A0ng-111?style=for-the-badge">
@@ -19,6 +19,7 @@
 <p align="center">
   <img src="docs/img/readme/demo.webp" alt="6 video dựng bằng ReelsLab: hố đen, mười chất liệu, poster risograph, sa mạc xà cừ, game PS1, vệt sáng phơi sáng" width="100%">
   <br><sub>Hố đen giả định · Mười chất liệu · Poster risograph · Sa mạc xà cừ · Game 3D PS1 · Vệt sáng phơi sáng</sub>
+  <br><sub>Mẫu chuyển động mới: <a href="docs/img/styles/145.webp">145 Bảng lật sân ga</a> · <a href="docs/img/styles/146.webp">146 Địa tầng ký ức</a></sub>
 </p>
 
 ---
@@ -40,7 +41,7 @@
 
 <p align="center">
   <a href="templates/README.md"><img src="docs/img/readme/mau.jpg" alt="Lưới mẫu phong cách của ReelsLab" width="100%"></a>
-  <br><sub>Mẫu nào cũng đã dựng thử bằng chính ReelsLab. Bấm để xem toàn bộ 143 mẫu kèm ảnh xem trước và tài liệu hướng dẫn EN/VI tại <a href="templates/README.md">templates/README.md</a>.</sub>
+  <br><sub>Mẫu nào cũng đã dựng thử bằng chính ReelsLab. Bấm để xem toàn bộ 145 mẫu kèm ảnh xem trước và tài liệu hướng dẫn EN/VI tại <a href="templates/README.md">templates/README.md</a>.</sub>
 </p>
 
 ## Cài đặt

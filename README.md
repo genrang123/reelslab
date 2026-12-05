@@ -5,7 +5,7 @@
 <p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 <p align="center">
-  <a href="templates/README.md"><img alt="Browse the 143 styles in the gallery" src="https://img.shields.io/badge/browse_styles-gallery_%28143%29-ff4f6d?style=for-the-badge"></a>
+  <a href="templates/README.md"><img alt="Browse the 145 styles in the gallery" src="https://img.shields.io/badge/browse_styles-gallery_%28145%29-ff4f6d?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-a46bff?style=for-the-badge"></a>
   <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-3c873a?style=for-the-badge&logo=node.js&logoColor=white">
   <img alt="MCP ready" src="https://img.shields.io/badge/MCP-ready-111?style=for-the-badge">
@@ -19,6 +19,7 @@
 <p align="center">
   <img src="docs/img/readme/demo.webp" alt="Six videos made with ReelsLab: black hole, ten materials, risograph poster, nacre desert, PS1 low-poly game, long-exposure light trails" width="100%">
   <br><sub>Black hole · Ten materials · Risograph poster · Nacre desert · PS1 low-poly game · Long-exposure light trails</sub>
+  <br><sub>New motion samples: <a href="docs/img/styles/145.webp">145 Split-flap departure board</a> · <a href="docs/img/styles/146.webp">146 Strata of memory</a></sub>
 </p>
 
 ---
@@ -40,7 +41,7 @@
 
 <p align="center">
   <a href="templates/README.md"><img src="docs/img/readme/mau.jpg" alt="Grid of ReelsLab styles" width="100%"></a>
-  <br><sub>Every style has been test-rendered with ReelsLab itself. Click to browse all 143 styles with preview thumbnails and EN/VI guidance in <a href="templates/README.md">templates/README.md</a>.</sub>
+  <br><sub>Every style has been test-rendered with ReelsLab itself. Click to browse all 145 styles with preview thumbnails and EN/VI guidance in <a href="templates/README.md">templates/README.md</a>.</sub>
 </p>
 
 ## Install

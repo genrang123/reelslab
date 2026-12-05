@@ -9,15 +9,15 @@
   <a href="catalog.json">catalog.json</a>
 </p>
 
-Browse all **143 built-in styles** (`001`–`144`, excluding unused `013`) in this repository. Each card shows a still preview frame, style ID, English and Vietnamese names, and links to both guidance files (`EN` / `VI`) used by ReelsLab to generate a scene. Use any ID in the app or CLI (`node cli.mjs make --template 001 ...`).
+Browse all **145 built-in styles** (`001`–`146`, excluding unused `013`) in this repository. Each card shows a still preview frame, style ID, English and Vietnamese names, and links to both guidance files (`EN` / `VI`) used by ReelsLab to generate a scene. Use any ID in the app or CLI (`node cli.mjs make --template 001 ...`).
 
-Xem toàn bộ **143 mẫu phong cách có sẵn** (`001`–`144`, không có mã `013`) ngay trong repo. Mỗi ô gồm khung hình tĩnh xem trước, mã mẫu, tên tiếng Anh và tiếng Việt, cùng liên kết tới cả hai bản hướng dẫn phong cách (`EN` / `VI`) mà ReelsLab dùng để dựng cảnh. Dùng mã mẫu bất kỳ trong ứng dụng hoặc CLI (`node cli.mjs make --template 001 ...`).
+Xem toàn bộ **145 mẫu phong cách có sẵn** (`001`–`146`, không có mã `013`) ngay trong repo. Mỗi ô gồm khung hình tĩnh xem trước, mã mẫu, tên tiếng Anh và tiếng Việt, cùng liên kết tới cả hai bản hướng dẫn phong cách (`EN` / `VI`) mà ReelsLab dùng để dựng cảnh. Dùng mã mẫu bất kỳ trong ứng dụng hoặc CLI (`node cli.mjs make --template 001 ...`).
 
-**Categories · Nhóm mẫu:** [Faceless (38)](#faceless-38) · [Ads / Quảng cáo (64)](#ads-64) · [Multi-style / Đa phong cách (24)](#multi-style-24) · [Vietnam Edition / Việt Nam hoá (17)](#vietnam-edition-17)
+**Categories · Nhóm mẫu:** [Faceless (39)](#faceless-39) · [Ads / Quảng cáo (64)](#ads-64) · [Multi-style / Đa phong cách (25)](#multi-style-25) · [Vietnam Edition / Việt Nam hoá (17)](#vietnam-edition-17)
 
 ---
 
-## Faceless (38)
+## Faceless (39)
 
 <sub>Faceless storytelling · Kể chuyện faceless</sub>
 
@@ -269,7 +269,12 @@ Xem toàn bộ **143 mẫu phong cách có sẵn** (`001`–`144`, không có m�
       <b>LiDAR scan point cloud</b><br>
       <sub>Đám mây điểm quét LiDAR</sub>
     </td>
-    <td width="25%"></td>
+    <td align="center" valign="top" width="25%">
+      <a href="../docs/img/styles/145.webp"><img src="thumbs/145.webp" alt="145 — Split-flap departure board / Bảng lật sân ga" width="180"></a><br>
+      <code>145</code> · <a href="guidance-en/145.md">EN</a> · <a href="guidance/145.md">VI</a> · <a href="../docs/img/styles/145.webp">Motion</a><br>
+      <b>Split-flap departure board</b><br>
+      <sub>Bảng lật sân ga</sub>
+    </td>
     <td width="25%"></td>
   </tr>
 </table>
@@ -701,7 +706,7 @@ Xem toàn bộ **143 mẫu phong cách có sẵn** (`001`–`144`, không có m�
 
 <p align="right"><sub><a href="#top">↑ Back to top · Lên đầu trang</a></sub></p>
 
-## Multi-style (24)
+## Multi-style (25)
 
 <sub>Mixed media & multi-material · Đa phong cách</sub>
 
@@ -861,6 +866,17 @@ Xem toàn bộ **143 mẫu phong cách có sẵn** (`001`–`144`, không có m�
       <b>Four seismic panels</b><br>
       <sub>Bốn khung địa chấn</sub>
     </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <a href="../docs/img/styles/146.webp"><img src="thumbs/146.webp" alt="146 — Strata of memory / Địa tầng ký ức" width="180"></a><br>
+      <code>146</code> · <a href="guidance-en/146.md">EN</a> · <a href="guidance/146.md">VI</a> · <a href="../docs/img/styles/146.webp">Motion</a><br>
+      <b>Strata of memory</b><br>
+      <sub>Địa tầng ký ức</sub>
+    </td>
+    <td width="25%"></td>
+    <td width="25%"></td>
+    <td width="25%"></td>
   </tr>
 </table>
 

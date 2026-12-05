@@ -1968,5 +1968,31 @@
   ],
   "difficulty": 3,
   "narration": false
+ },
+ {
+  "id": "145",
+  "name": "Bảng lật sân ga",
+  "blurb": "Bảng lật cơ khí sân ga với năm hàng thẻ chia đôi có bản lề kim loại, lật lệch nhịp rồi khóa sáng hàng trọng tâm màu hổ phách.",
+  "category": "faceless",
+  "genre": "lịch trình / chuỗi mốc / quy trình ưu tiên",
+  "technique": [
+   "dom",
+   "svg"
+  ],
+  "difficulty": 2,
+  "narration": false
+ },
+ {
+  "id": "146",
+  "name": "Địa tầng ký ức",
+  "blurb": "Mặt cắt địa tầng cắt tay với đá vôi kem, cát vàng đất, phiến lam bụi và đất son nung lần lượt gọt mở, lộ hóa thạch và cột mốc từng giai đoạn.",
+  "category": "multi-style",
+  "genre": "dòng thời gian / hồi ức / hành trình dự án",
+  "technique": [
+   "canvas2d",
+   "dom"
+  ],
+  "difficulty": 3,
+  "narration": false
  }
 ]
